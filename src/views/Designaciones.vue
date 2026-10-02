@@ -14,7 +14,8 @@
           onmouseover="this.style.background = '#f0f7ff'"
           onmouseout="this.style.background = 'transparent'"
         >
-          <i class="ti ti-calendar-event" style="font-size: 16px"></i>Árbitros por día
+          <i class="ti ti-calendar-event" style="font-size: 16px"></i>Árbitros
+          por día
         </button>
         <button
           v-if="hasAnyDesignaciones"
@@ -24,17 +25,18 @@
           onmouseover="this.style.background = '#fffbeb'"
           onmouseout="this.style.background = 'transparent'"
         >
-          <i class="ti ti-git-compare" style="font-size: 16px"></i>Comparativa Finde
+          <i class="ti ti-git-compare" style="font-size: 16px"></i>Comparativa
+          Finde
         </button>
         <button
-          v-if="filteredCompletas.length > 0"
           class="btn"
           @click="openModal('whatsappMessage')"
           style="border-color: #25d366; color: #25d366; background: transparent"
           onmouseover="this.style.background = '#e8f9f0'"
           onmouseout="this.style.background = 'transparent'"
         >
-          <i class="ti ti-brand-whatsapp" style="font-size: 16px"></i>Compartir WhatsApp
+          <i class="ti ti-brand-whatsapp" style="font-size: 16px"></i>Compartir
+          WhatsApp
         </button>
         <button
           v-if="canManageDesignaciones()"
@@ -60,7 +62,8 @@
       <div v-if="filteredIncompletas.length > 0" style="margin-bottom: 2rem">
         <div class="alert alert-warning">
           <i class="ti ti-alert-triangle"></i>
-          {{ filteredIncompletas.length }} designación(es) por completar - Asigna árbitros
+          {{ filteredIncompletas.length }} designación(es) por completar -
+          Asigna árbitros
         </div>
 
         <div
@@ -123,7 +126,11 @@
       <DesignacionesAConfirmarList :list="filteredAConfirmar" />
 
       <!-- Sección 4: Designaciones Aceptadas (Estado 1) -->
-      <div v-if="filteredAceptadas.length > 0" class="mt-4" style="margin-bottom: 2rem">
+      <div
+        v-if="filteredAceptadas.length > 0"
+        class="mt-4"
+        style="margin-bottom: 2rem"
+      >
         <div
           style="
             font-size: 14px;
@@ -202,7 +209,11 @@
       </div>
 
       <!-- Sección 6: Designaciones Suspendidas (Estado 4) -->
-      <div v-if="filteredSuspendidas.length > 0" class="mt-4" style="margin-bottom: 2rem">
+      <div
+        v-if="filteredSuspendidas.length > 0"
+        class="mt-4"
+        style="margin-bottom: 2rem"
+      >
         <div
           style="
             display: flex;

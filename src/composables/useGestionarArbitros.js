@@ -62,6 +62,20 @@ export function useGestionarArbitros(options = {}) {
     );
   });
 
+  const canchaId = computed(() => {
+    const d = designacion.value;
+    if (!d) return null;
+    const cid = d.idCancha || d.canchaId || d.cancha?.idCancha || d.cancha?.id;
+    if (cid) return Number(cid);
+    if (d.cancha?.nombreCancha) {
+      const c = state.canchas.find(
+        (item) => (item.nombre || item.nombreCancha) === d.cancha.nombreCancha,
+      );
+      if (c) return Number(c.idCancha || c.id);
+    }
+    return null;
+  });
+
   const necesitaViaje = computed(() => {
     const d = designacion.value;
     if (!d) return false;
@@ -171,9 +185,26 @@ export function useGestionarArbitros(options = {}) {
     });
   });
 
-  const assignReferee = async () => {
-    if (!selectedRefereeId.value || !designacionId.value) return;
-    const targetArbId = selectedRefereeId.value;
+  const assignReferee = async (targetId = null) => {
+    // Si targetId es un evento DOM de @click="assignReferee", ignorarlo
+    const isEvent =
+      targetId &&
+      typeof targetId === "object" &&
+      ("target" in targetId || "preventDefault" in targetId || "stopPropagation" in targetId);
+    const validTargetId = isEvent ? null : targetId;
+
+    const rawId =
+      validTargetId !== null && validTargetId !== undefined
+        ? validTargetId
+        : selectedRefereeId.value;
+    if (
+      rawId === null ||
+      rawId === undefined ||
+      rawId === "" ||
+      !designacionId.value
+    )
+      return { success: false };
+    const targetArbId = isNaN(Number(rawId)) ? rawId : Number(rawId);
     errorMessage.value = "";
     canForceAssign.value = false;
     refereeIdToForce.value = null;
@@ -186,6 +217,7 @@ export function useGestionarArbitros(options = {}) {
       );
       selectedRefereeId.value = null;
       await loadAssigned();
+      return { success: true };
     } catch (error) {
       console.error(error);
       let msg = "No se pudo asignar el árbitro.";
@@ -210,6 +242,7 @@ export function useGestionarArbitros(options = {}) {
         canForceAssign.value = true;
         refereeIdToForce.value = targetArbId;
       }
+      return { success: false, message: msg };
     } finally {
       assigning.value = false;
     }
@@ -274,6 +307,7 @@ export function useGestionarArbitros(options = {}) {
     designacionId,
     designacion,
     canchaName,
+    canchaId,
     necesitaViaje,
     requiredCount,
     assignedReferees,

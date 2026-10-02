@@ -42,17 +42,43 @@
       </button>
     </div>
 
-    <!-- Info Alert (Requirement and Current Count) -->
-    <div
-      :class="isComplete ? 'alert alert-success' : 'alert alert-warning'"
-      style="
-        margin-bottom: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px;
-      "
-    >
+    <!-- Pestañas del Modal -->
+    <div class="tab-row" style="margin-bottom: 0.25rem">
+      <button
+        type="button"
+        :class="['tab-btn', { active: activeTab === 'assign' }]"
+        @click="activeTab = 'assign'"
+      >
+        <i class="ti ti-user-check" style="margin-right: 6px"></i>Asignar árbitros
+        <span
+          class="badge badge-gray"
+          style="margin-left: 6px; font-size: 10px; padding: 1px 6px"
+        >
+          {{ assignedReferees.length }}/{{ requiredCount }}
+        </span>
+      </button>
+      <button
+        type="button"
+        :class="['tab-btn', { active: activeTab === 'history' }]"
+        @click="activeTab = 'history'"
+      >
+        <i class="ti ti-history" style="margin-right: 6px"></i>Últimas 3 designaciones
+      </button>
+    </div>
+
+    <!-- Pestaña 1: Asignación y gestión -->
+    <div v-show="activeTab === 'assign'" style="display: flex; flex-direction: column; gap: 1.5rem">
+      <!-- Info Alert (Requirement and Current Count) -->
+      <div
+        :class="isComplete ? 'alert alert-success' : 'alert alert-warning'"
+        style="
+          margin-bottom: 0;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px;
+        "
+      >
       <i
         :class="isComplete ? 'ti ti-check' : 'ti ti-alert-triangle'"
         style="font-size: 18px"
@@ -296,7 +322,7 @@
       <div style="display: flex; gap: 10px; align-items: center">
         <div style="flex: 1; position: relative">
           <select
-            v-model="selectedRefereeId"
+            v-model.number="selectedRefereeId"
             class="form-input"
             style="height: 38px; font-size: 13px; padding-right: 24px"
             :disabled="loadingAvailable"
@@ -330,7 +356,7 @@
         </div>
 
         <button
-          @click="assignReferee"
+          @click="assignReferee()"
           class="btn primary"
           style="
             height: 38px;
@@ -360,6 +386,21 @@
         Se listan todos los árbitros del sistema que no están ya asignados en esta designación.
       </div>
     </div>
+    </div>
+
+    <!-- Pestaña 2: Últimos designados en esta cancha -->
+    <div v-show="activeTab === 'history'">
+      <ModalUltimosDesignadosCancha
+        :cancha-id="canchaId"
+        :cancha-name="canchaName"
+        :current-designacion-id="designacion?.idDesignacion || designacion?.id"
+        :current-fecha="designacion?.fecha"
+        :assigned-referees="assignedReferees"
+        :available-referees="filteredAvailableReferees"
+        :assigning="assigning"
+        @assign-referee="handleAssignFromHistory"
+      />
+    </div>
 
     <!-- Modal Footer -->
     <div
@@ -378,13 +419,17 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { closeModal } from "../store";
 import { useGestionarArbitros } from "../composables/useGestionarArbitros";
+import ModalUltimosDesignadosCancha from "./ModalUltimosDesignadosCancha.vue";
+
+const activeTab = ref("assign");
 
 const {
   designacion,
   canchaName,
+  canchaId,
   requiredCount,
   assignedReferees,
   filteredAvailableReferees,
@@ -404,6 +449,13 @@ const {
   forceAssignReferee,
   removeReferee,
 } = useGestionarArbitros({ isHistorico: true });
+
+const handleAssignFromHistory = async (arbitroId) => {
+  const result = await assignReferee(arbitroId);
+  if (!result?.success) {
+    activeTab.value = "assign";
+  }
+};
 
 onMounted(() => {
   loadAssigned();

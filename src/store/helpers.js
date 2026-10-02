@@ -17,8 +17,20 @@ export const isCanchaActiva = (c) => {
 };
 
 export const getArbitro = (id) =>
-  state.arbitros.find((a) => a.idArbitro === id) ||
-  (state.arbitrosNoDisponibles || []).find((a) => a.idArbitro === id);
+  state.arbitros.find(
+    (a) =>
+      a.idArbitro === id ||
+      a.id === id ||
+      String(a.idArbitro || a.id) === String(id) ||
+      Number(a.idArbitro || a.id) === Number(id),
+  ) ||
+  (state.arbitrosNoDisponibles || []).find(
+    (a) =>
+      a.idArbitro === id ||
+      a.id === id ||
+      String(a.idArbitro || a.id) === String(id) ||
+      Number(a.idArbitro || a.id) === Number(id),
+  );
 
 export const isArbitroActivo = (a) => {
   if (!a) return false;

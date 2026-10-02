@@ -6,6 +6,7 @@ import {
   getDayOfWeekLocal,
   isRefereeAssignedToDifferentCourtOnSameDay,
   isArbitroActivo,
+  getArbitro,
 } from "../helpers";
 import { persistDesignacionesStorage } from "../storage";
 import { loadArbitros } from "../arbitros";
@@ -249,7 +250,15 @@ export const asignarArbitroADesignacionManual = async (
       throw new Error("No se encontró la designación.");
     }
 
-    const arb = state.arbitros.find((a) => a.idArbitro === idArbitro);
+    let arb = getArbitro(idArbitro);
+    if (!arb && (!state.arbitros || state.arbitros.length === 0)) {
+      try {
+        await loadArbitros();
+        arb = getArbitro(idArbitro);
+      } catch (e) {
+        console.warn("Error reloading arbitros:", e);
+      }
+    }
     if (!arb) {
       throw new Error("No se encontró el árbitro.");
     }
@@ -262,7 +271,9 @@ export const asignarArbitroADesignacionManual = async (
     }
 
     const exists = state.arbitrosDesignadosMap[idDesignacion].some(
-      (asg) => (asg.arbitro?.idArbitro || asg.idArbitro) === idArbitro,
+      (asg) =>
+        String(asg.arbitro?.idArbitro || asg.idArbitro || asg.id) ===
+        String(idArbitro),
     );
     if (exists) {
       throw new Error("El árbitro ya está asignado a esta designación.");
@@ -410,7 +421,15 @@ export const forzarAsignarArbitroADesignacionManual = async (
       throw new Error("No se encontró la designación.");
     }
 
-    const arb = state.arbitros.find((a) => a.idArbitro === idArbitro);
+    let arb = getArbitro(idArbitro);
+    if (!arb && (!state.arbitros || state.arbitros.length === 0)) {
+      try {
+        await loadArbitros();
+        arb = getArbitro(idArbitro);
+      } catch (e) {
+        console.warn("Error reloading arbitros:", e);
+      }
+    }
     if (!arb) {
       throw new Error("No se encontró el árbitro.");
     }
@@ -423,7 +442,9 @@ export const forzarAsignarArbitroADesignacionManual = async (
     }
 
     const exists = state.arbitrosDesignadosMap[idDesignacion].some(
-      (asg) => (asg.arbitro?.idArbitro || asg.idArbitro) === idArbitro,
+      (asg) =>
+        String(asg.arbitro?.idArbitro || asg.idArbitro || asg.id) ===
+        String(idArbitro),
     );
     if (exists) {
       throw new Error("El árbitro ya está asignado a esta designación.");
