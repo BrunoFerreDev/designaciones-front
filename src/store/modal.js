@@ -8,42 +8,51 @@ export const openModal = (type, id = null, data = null) => {
     const cancha = getCancha(id);
     state.form = {
       nombreCancha: cancha.nombreCancha || cancha.nombre || "",
-      categoria: cancha.categoria || "ELITE",
-      fueraDeJuego: cancha.fueraDeJuego || false,
-      estado: cancha.estado !== undefined ? cancha.estado : true,
+      categoria: cancha.categoria || "FUTBOL_11",
+      fueraDeJuego: Boolean(cancha.fueraDeJuego),
+      estado: cancha.estado !== undefined ? Boolean(cancha.estado) : true,
+      necesitaViaje: Boolean(cancha.necesitaViaje),
       ...cancha,
     };
   } else if (type === "addCancha") {
     state.form = {
       nombreCancha: "",
-      categoria: "ELITE",
+      categoria: "FUTBOL_11",
       fueraDeJuego: false,
       estado: true,
+      necesitaViaje: false,
     };
   } else if (type === "editArbitro" && id) {
     const a = getArbitro(id) || {};
     const activo = (a.estadoSistema !== undefined ? a.estadoSistema : a.estado) !== false;
+    const rawRole = a.rol || a.roles?.[0] || "ARBITRO";
+    const cleanRole = ["PRESIDENTE", "SECRETARIO", "DESIGNADOR", "ARBITRO"].includes(String(rawRole).toUpperCase())
+      ? String(rawRole).toUpperCase()
+      : "ARBITRO";
     state.form = {
       ...a,
+      rol: cleanRole,
       estadoSistema: activo,
       estado: activo,
+      tieneAuto: Boolean(a.tieneAuto),
     };
   } else if (type === "addArbitro") {
     state.form = {
-      rol: ROLES_ARB[0],
-      categoria: "INCIAL",
+      rol: "ARBITRO",
+      categoria: "INICIAL",
       talleCamiseta: "M",
       talleShort: "M",
       estadoSistema: true,
       estado: true,
       disponibleSabado: true,
       disponibleDomingo: true,
+      tieneAuto: false,
       nombre: "",
       apellido: "",
       whatsapp: "",
     };
   } else if (type === "addDesignacion") {
-    state.form = { cantidadPartidos: 1, etapaCampeonato: "FECHA_NORMAL" }; // defaults para designación
+    state.form = { cantidadPartidos: 1, etapaCampeonato: "FECHA_NORMAL", detalle: "" }; // defaults para designación
   } else if (type === "manageReferees" && id) {
     state.form = { idDesignacion: id };
   } else if ((type === "editDesignacion" || type === "changeStatus" || type === "cambiarEstado") && id) {

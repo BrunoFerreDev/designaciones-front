@@ -66,19 +66,37 @@
       </div>
     </div>
 
+    <!-- Aviso Cancha Requiere Viaje / Chofer -->
+    <div
+      v-if="necesitaViaje"
+      class="alert"
+      style="
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        font-size: 12px;
+        border-radius: 8px;
+      "
+    >
+      <i class="ti ti-car" style="font-size: 18px; shrink: 0"></i>
+      <div>
+        <strong>Cancha con traslado / viaje:</strong> La cuadrilla debe incluir al menos un árbitro con vehículo o chofer asignado para ser válida.
+      </div>
+    </div>
+
     <!-- Error Alert if any -->
     <div
       v-if="errorMessage"
       class="alert alert-red"
-      style="
-        background: #fcebeb;
-        color: #a32d2d;
-        border: 0.5px solid #f5c2c2;
-        padding: 12px;
-        font-size: 12px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
+      :style="
+        isViajeError
+          ? 'background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; padding: 12px; font-size: 12px; display: flex; align-items: center; gap: 8px;'
+          : 'background: #fcebeb; color: #a32d2d; border: 0.5px solid #f5c2c2; padding: 12px; font-size: 12px; display: flex; align-items: center; gap: 8px;'
       "
     >
       <div
@@ -92,7 +110,10 @@
         "
       >
         <div style="display: flex; align-items: center; gap: 8px; flex: 1">
-          <i class="ti ti-alert-circle" style="font-size: 18px; shrink: 0"></i>
+          <i
+            :class="isViajeError ? 'ti ti-car-off' : 'ti ti-alert-circle'"
+            style="font-size: 18px; shrink: 0"
+          ></i>
           <span>{{ errorMessage }}</span>
         </div>
         <button
@@ -394,13 +415,14 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, computed } from "vue";
 import { closeModal } from "../store";
 import { useGestionarArbitros } from "../composables/useGestionarArbitros";
 
 const {
   designacion,
   canchaName,
+  necesitaViaje,
   requiredCount,
   assignedReferees,
   filteredAvailableReferees,
@@ -423,6 +445,16 @@ const {
   forceAssignReferee,
   removeReferee,
 } = useGestionarArbitros({ isHistorico: false });
+
+const isViajeError = computed(() => {
+  const msg = (errorMessage.value || "").toLowerCase();
+  return (
+    msg.includes("viaje") ||
+    msg.includes("chofer") ||
+    msg.includes("vehículo") ||
+    msg.includes("vehiculo")
+  );
+});
 
 onMounted(() => {
   loadAssigned();

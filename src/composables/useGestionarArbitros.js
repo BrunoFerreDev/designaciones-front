@@ -62,6 +62,14 @@ export function useGestionarArbitros(options = {}) {
     );
   });
 
+  const necesitaViaje = computed(() => {
+    const d = designacion.value;
+    if (!d) return false;
+    if (d.cancha?.necesitaViaje !== undefined) return Boolean(d.cancha.necesitaViaje);
+    const c = getCancha(d.idCancha || d.canchaId);
+    return Boolean(c?.necesitaViaje);
+  });
+
   const requiredCount = computed(() => {
     const d = designacion.value;
     if (!d) return 0;
@@ -266,6 +274,7 @@ export function useGestionarArbitros(options = {}) {
     designacionId,
     designacion,
     canchaName,
+    necesitaViaje,
     requiredCount,
     assignedReferees,
     availableReferees,

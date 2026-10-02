@@ -53,8 +53,27 @@ const getComparacionArbitros = (idsArbitros, mesInicio, mesFin) => {
   return api.get("/designaciones/estadisticas/comparacion", { params }).then((r) => r.data);
 };
 
+const getEstadisticasMe = async (
+  inicio,
+  fin,
+  orden = "DESC",
+  page = 0,
+  size = 10,
+) => {
+  const params = {};
+  if (inicio) params.inicio = inicio;
+  if (fin) params.fin = fin;
+  if (orden) params.orden = orden;
+  if (page !== undefined && page !== null) params.page = page;
+  if (size !== undefined && size !== null) params.size = size;
+  return await api
+    .get("/arbitros/me/estadisticas", { params })
+    .then((r) => r.data);
+};
+
 export default {
   getEstadisticas,
   getEstadisticasArbitro,
+  getEstadisticasMe,
   getComparacionArbitros,
 };

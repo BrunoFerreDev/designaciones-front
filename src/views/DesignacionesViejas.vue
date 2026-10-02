@@ -188,9 +188,19 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
-import { state, loadCanchas, loadArbitros, loadArbitrosDesignados, openModal } from "../store";
+import { useRouter } from "vue-router";
+import {
+  state,
+  loadCanchas,
+  loadArbitros,
+  loadArbitrosDesignados,
+  openModal,
+  canRegisterHistorico,
+} from "../store";
 import designacionService from "../services/designacionService";
 import DesignacionCard from "../components/DesignacionCard.vue";
+
+const router = useRouter();
 
 // Campos reactivos
 const fecha = ref("");
@@ -204,6 +214,10 @@ const arbitrosDesignados = ref({});
 
 // Al montar, cargar datos principales del store
 onMounted(async () => {
+  if (!canRegisterHistorico()) {
+    router.replace("/");
+    return;
+  }
   if (state.canchas.length === 0) {
     await loadCanchas();
   }

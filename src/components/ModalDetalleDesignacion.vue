@@ -219,7 +219,7 @@
             }}</span>
           </h4>
           <button
-            v-if="currentDesignacion?.editable !== false"
+            v-if="canManageDesignaciones() && currentDesignacion?.editable !== false"
             class="btn"
             style="
               padding: 4px 10px;
@@ -322,6 +322,7 @@
         <!-- Reprogramar (para Canceladas o Suspendidas) -->
         <button
           v-if="
+            canManageDesignaciones() &&
             (currentDesignacion?.estadoDesignacion === 3 ||
               currentDesignacion?.estadoDesignacion === 4) &&
             currentDesignacion?.editable !== false
@@ -344,7 +345,7 @@
 
         <!-- Cambiar Estado -->
         <button
-          v-if="currentDesignacion?.editable !== false"
+          v-if="canManageDesignaciones() && currentDesignacion?.editable !== false"
           class="btn text-xs"
           style="
             border-color: #8b5cf6;
@@ -359,9 +360,33 @@
           <span>Cambiar Estado</span>
         </button>
 
+        <!-- Sincronizar Arancel -->
+        <button
+          v-if="canManageDesignaciones() && currentDesignacion?.editable !== false"
+          class="btn text-xs"
+          style="
+            border-color: #059669;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 6px 12px;
+            gap: 6px;
+          "
+          @click="handleSincronizarArancel"
+          :disabled="sincronizandoArancel || loading"
+          title="Recalcular y vincular montos de arancel según cancha y partidos"
+        >
+          <i
+            v-if="sincronizandoArancel"
+            class="ti ti-loader"
+            style="animation: spin 1s linear infinite"
+          ></i>
+          <i v-else class="ti ti-refresh-dot"></i>
+          <span>{{ sincronizandoArancel ? "Sincronizando..." : "Sincronizar Arancel" }}</span>
+        </button>
+
         <!-- Editar General -->
         <button
-          v-if="currentDesignacion?.editable !== false"
+          v-if="canManageDesignaciones() && currentDesignacion?.editable !== false"
           class="btn text-xs"
           style="padding: 6px 12px; gap: 6px"
           @click="openEdit"
@@ -390,12 +415,36 @@ import {
   loadArbitrosDesignados,
   getEstadoDesignacionInfo,
   reprogramarDesignacionManual,
+  canManageDesignaciones,
+  reloadAllDesignaciones,
 } from "../store";
 import designacionService from "../services/designacionService";
 
 const designacionId = computed(() => state.modal?.id);
 const loading = ref(false);
+const sincronizandoArancel = ref(false);
 const remoteDesignacion = ref(null);
+
+const handleSincronizarArancel = async () => {
+  const d = currentDesignacion.value;
+  const id = d?.idDesignacion || d?.id || designacionId.value;
+  if (!id) return;
+  sincronizandoArancel.value = true;
+  try {
+    const res = await designacionService.sincronizarArancel(id);
+    alert(typeof res === "string" ? res : "¡Aranceles sincronizados correctamente!");
+    await reloadAllDesignaciones();
+    try {
+      const fresh = await designacionService.getById(id);
+      if (fresh) remoteDesignacion.value = fresh;
+    } catch (_) {}
+  } catch (err) {
+    console.error("Error sincronizando aranceles:", err);
+    alert("Error al sincronizar aranceles de la designación.");
+  } finally {
+    sincronizandoArancel.value = false;
+  }
+};
 
 const currentDesignacion = computed(() => {
   const id = designacionId.value;
@@ -540,10 +589,11 @@ onMounted(async () => {
 
   loading.value = true;
   try {
-    const [detailRes] = await Promise.allSettled([
+    const promises = [
       designacionService.getById(id),
       loadArbitrosDesignados(id),
-    ]);
+    ];
+    const [detailRes] = await Promise.allSettled(promises);
     if (detailRes.status === "fulfilled" && detailRes.value) {
       remoteDesignacion.value = detailRes.value;
     }

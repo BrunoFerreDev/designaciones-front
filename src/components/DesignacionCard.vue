@@ -14,7 +14,7 @@
             <span>🏟️</span>
             <span>{{ canchaName }} ({{ designacion.idDesignacion }})</span>
             <button
-              v-if="designacion.editable !== false"
+              v-if="designacion.editable !== false && canManageDesignaciones()"
               class="btn-icon text-slate-400 hover:text-slate-600 transition-colors ml-1 p-0.5"
               style="
                 border: none;
@@ -45,9 +45,9 @@
         </div>
 
         <div class="card-header-actions flex items-center gap-2 flex-wrap">
-          <!-- Badge con Estado (Click para cambiar estado si editable) -->
+          <!-- Badge con Estado (Click para cambiar estado si editable y autorizado) -->
           <button
-            v-if="designacion.editable !== false"
+            v-if="designacion.editable !== false && canManageDesignaciones()"
             class="badge cursor-pointer transition-transform hover:scale-105"
             :class="estadoInfo.badge"
             @click="
@@ -67,7 +67,7 @@
             v-else
             class="badge cursor-default opacity-90"
             :class="estadoInfo.badge"
-            title="Designación solo lectura"
+            :title="designacion.editable === false ? 'Designación cerrada' : 'Designación solo lectura'"
           >
             <i class="ti ti-lock text-[10px] mr-1"></i>
             {{ estadoInfo.label }}
@@ -200,7 +200,8 @@
         v-if="
           (designacion.estadoDesignacion === 0 ||
             designacion.estadoDesignacion === 1) &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn primary text-xs"
         style="padding: 6px 12px; gap: 6px"
@@ -232,7 +233,8 @@
             designacion.estadoDesignacion === 1 ||
             designacion.estadoDesignacion === 3 ||
             designacion.estadoDesignacion === 4) &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs"
         style="
@@ -258,7 +260,8 @@
         v-if="
           (designacion.estadoDesignacion === 3 ||
             designacion.estadoDesignacion === 4) &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs"
         style="
@@ -279,7 +282,8 @@
       <button
         v-if="
           designacion.estadoDesignacion === 0 &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs"
         style="
@@ -303,7 +307,7 @@
 
       <!-- Cambiar Estado -->
       <button
-        v-if="designacion.editable !== false"
+        v-if="designacion.editable !== false && canManageDesignaciones()"
         class="btn text-xs"
         style="
           padding: 6px 12px;
@@ -329,7 +333,8 @@
         v-if="
           designacion.estadoDesignacion === 0 &&
           assignedCount >= minArbitrosReq &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs"
         style="
@@ -354,7 +359,9 @@
       <!-- Finalizar (para Aceptadas) -->
       <button
         v-if="
-          designacion.estadoDesignacion === 1 && designacion.editable !== false
+          designacion.estadoDesignacion === 1 &&
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs"
         style="
@@ -382,7 +389,8 @@
           ((designacion.estadoDesignacion === 0 &&
             assignedCount >= minArbitrosReq) ||
             designacion.estadoDesignacion === 1) &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs"
         style="
@@ -407,7 +415,8 @@
         v-if="
           (designacion.estadoDesignacion === 0 ||
             designacion.estadoDesignacion === 1) &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn text-xs danger"
         style="padding: 6px 12px; gap: 6px"
@@ -429,7 +438,8 @@
         v-if="
           (designacion.estadoDesignacion === 0 ||
             designacion.estadoDesignacion === 1) &&
-          designacion.editable !== false
+          designacion.editable !== false &&
+          canManageDesignaciones()
         "
         class="btn danger text-xs"
         style="padding: 6px 12px"
@@ -454,6 +464,7 @@ import {
   reprogramarDesignacionManual,
   deleteDesignacion,
   getEstadoDesignacionInfo,
+  canManageDesignaciones,
 } from "../store";
 
 const props = defineProps({

@@ -14,14 +14,18 @@
       </div>
       <div style="display: flex; gap: 8px">
         <button
-          v-if="activeTab === 'activos'"
+          v-if="activeTab === 'activos' && canManageArbitros()"
           class="btn danger"
           @click="marcarTodosNoDisponibles"
           :disabled="disponiblesCountActivos === 0"
         >
           <i class="ti ti-circle-x"></i>Marcar todos no disp.
         </button>
-        <button class="btn primary" @click="openModal('addArbitro')">
+        <button
+          v-if="canManageArbitros()"
+          class="btn primary"
+          @click="openModal('addArbitro')"
+        >
           <i class="ti ti-plus"></i>Nuevo árbitro
         </button>
       </div>
@@ -357,6 +361,7 @@ import {
   loadArbitros,
   loadArbitrosNoDisponibles,
   isArbitroActivo,
+  canManageArbitros,
 } from "../store";
 import ArbitroCard from "../components/ArbitroCard.vue";
 import ArbitrosStatsRow from "../components/arbitros/ArbitrosStatsRow.vue";
@@ -376,7 +381,7 @@ const categorias = ref([
   "PRINCIPAL_3",
   "PRINCIPAL_4",
   "ASISTENTE",
-  "INCIAL",
+  "INICIAL",
 ]);
 
 const orderCat = {
@@ -387,7 +392,7 @@ const orderCat = {
   PRINCIPAL_3: 5,
   PRINCIPAL_4: 6,
   ASISTENTE: 7,
-  INCIAL: 8,
+  INICIAL: 8,
 };
 
 const sortRefereesByDirection = (list) => {

@@ -23,8 +23,17 @@
 
 <script setup>
 import { computed, onMounted } from "vue";
-import { state, loadArbitros, loadArbitrosNoDisponibles, isArbitroActivo } from "../store";
+import { useRouter } from "vue-router";
+import {
+  state,
+  loadArbitros,
+  loadArbitrosNoDisponibles,
+  isArbitroActivo,
+  canAccessComparador,
+} from "../store";
 import StatsComparacion from "../components/StatsComparacion.vue";
+
+const router = useRouter();
 
 const listaArbitrosCompletos = computed(() => {
   const list = [
@@ -47,6 +56,10 @@ const listaArbitrosCompletos = computed(() => {
 });
 
 onMounted(() => {
+  if (!canAccessComparador()) {
+    router.replace("/");
+    return;
+  }
   if (!state.arbitros || state.arbitros.length === 0) {
     loadArbitros();
   }

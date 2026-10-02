@@ -10,7 +10,7 @@ const sortReferees = (data) => {
     PRINCIPAL_3: 5,
     PRINCIPAL_4: 6,
     ASISTENTE: 7,
-    INCIAL: 8,
+    INICIAL: 8,
   };
 
   const getSorted = (list) => {
@@ -64,6 +64,27 @@ const createSuspencionForArbitro = (idArbitro, dto) =>
     .post(`/arbitros/${idArbitro}/suspenciones`, dto)
     .then((r) => r.data);
 
+const getMe = () => api.get("/arbitros/me").then((r) => r.data);
+
+const getMisDesignaciones = (page = 0, size = 15) =>
+  api
+    .get("/arbitros/me/designaciones", { params: { page, size } })
+    .then((r) => r.data);
+
+const getMisSuspensiones = (page = 0, size = 50) =>
+  api
+    .get("/arbitros/me/suspenciones", { params: { page, size } })
+    .then((r) => r.data);
+
+const getMiDisponibilidad = () =>
+  api.get("/arbitros/me/disponibilidad").then((r) => r.data);
+
+const updateMiDisponibilidad = (dto) =>
+  api.put("/arbitros/me/disponibilidad", dto).then((r) => r.data);
+
+const getMiEstadoCuenta = () =>
+  api.get("/arbitros/me/estado-cuenta").then((r) => r.data);
+
 export default {
   getAll,
   getDisponibles,
@@ -77,4 +98,10 @@ export default {
   getDesignacionesByArbitro,
   getSuspencionesByArbitro,
   createSuspencionForArbitro,
+  getMe,
+  getMisDesignaciones,
+  getMisSuspensiones,
+  getMiDisponibilidad,
+  updateMiDisponibilidad,
+  getMiEstadoCuenta,
 };

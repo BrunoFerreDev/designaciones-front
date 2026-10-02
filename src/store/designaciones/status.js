@@ -106,29 +106,41 @@ export const cancelarDesignacionManual = async (
   detalle = "",
   reloadFn = null,
 ) => {
-  return cambiarEstadoDesignacionManual(
-    idDesignacion,
-    {
-      estadoDesignacion: 3,
-      detalle: detalle || "Jornada cancelada",
-    },
-    reloadFn,
-  );
+  try {
+    const res = await designacionService.cancelarDesignacion(
+      idDesignacion,
+      detalle || "Jornada cancelada",
+    );
+    if (res && typeof res === "object") {
+      updateDesignacionInStorage(state, res);
+    }
+    if (reloadFn) {
+      await reloadFn();
+    }
+    return res || { success: true };
+  } catch (error) {
+    console.error("Error al cancelar designación en backend:", error);
+    throw error;
+  }
 };
 
 export const aceptarDesignacionManual = async (
   idDesignacion,
-  detalle = "",
   reloadFn = null,
 ) => {
-  return cambiarEstadoDesignacionManual(
-    idDesignacion,
-    {
-      estadoDesignacion: 1,
-      detalle: detalle || "Jornada aceptada y confirmada",
-    },
-    reloadFn,
-  );
+  try {
+    const res = await designacionService.aceptarDesignacion(idDesignacion);
+    if (res && typeof res === "object") {
+      updateDesignacionInStorage(state, res);
+    }
+    if (reloadFn) {
+      await reloadFn();
+    }
+    return res || { success: true };
+  } catch (error) {
+    console.error("Error al aceptar designación en backend:", error);
+    throw error;
+  }
 };
 
 export const finalizarDesignacionManual = async (
@@ -136,14 +148,22 @@ export const finalizarDesignacionManual = async (
   detalle = "",
   reloadFn = null,
 ) => {
-  return cambiarEstadoDesignacionManual(
-    idDesignacion,
-    {
-      estadoDesignacion: 2,
-      detalle: detalle || "Jornada finalizada con normalidad",
-    },
-    reloadFn,
-  );
+  try {
+    const res = await designacionService.finalizarDesignacion(
+      idDesignacion,
+      detalle || "Jornada finalizada con normalidad",
+    );
+    if (res && typeof res === "object") {
+      updateDesignacionInStorage(state, res);
+    }
+    if (reloadFn) {
+      await reloadFn();
+    }
+    return res || { success: true };
+  } catch (error) {
+    console.error("Error al finalizar designación en backend:", error);
+    throw error;
+  }
 };
 
 export const reprogramarDesignacionManual = async (

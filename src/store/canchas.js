@@ -9,16 +9,17 @@ import {
 import canchaService from "../services/canchaService";
 
 export const saveCancha = () => {
-  const { nombreCancha, categoria, fueraDeJuego, estado } = state.form;
+  const { nombreCancha, categoria, fueraDeJuego, estado, necesitaViaje } = state.form;
   if (!nombreCancha) {
     alert("Completá el nombre de la cancha.");
     return;
   }
   const dto = {
     nombreCancha: nombreCancha.trim(),
-    categoria: categoria || "ELITE",
-    fueraDeJuego: fueraDeJuego !== undefined ? fueraDeJuego : false,
-    estado: estado !== undefined ? estado : true,
+    categoria: categoria || "FUTBOL_11",
+    fueraDeJuego: Boolean(fueraDeJuego),
+    estado: estado !== undefined ? Boolean(estado) : true,
+    necesitaViaje: Boolean(necesitaViaje),
   };
   canchaService
     .createCancha(dto)
@@ -33,6 +34,10 @@ export const saveCancha = () => {
               ? created.fueraDeJuego
               : dto.fueraDeJuego,
           estado: created.estado !== undefined ? created.estado : dto.estado,
+          necesitaViaje:
+            created.necesitaViaje !== undefined
+              ? created.necesitaViaje
+              : dto.necesitaViaje,
           partidos: created.partidos || 0,
           ciudad: created.ciudad || "",
           capacidad: created.capacidad || 0,
@@ -47,6 +52,7 @@ export const saveCancha = () => {
           categoria: dto.categoria,
           fueraDeJuego: dto.fueraDeJuego,
           estado: dto.estado,
+          necesitaViaje: dto.necesitaViaje,
           partidos: 0,
           ciudad: "",
           capacidad: 0,
@@ -65,6 +71,7 @@ export const saveCancha = () => {
         categoria: dto.categoria,
         fueraDeJuego: dto.fueraDeJuego,
         estado: dto.estado,
+        necesitaViaje: dto.necesitaViaje,
         partidos: 0,
         ciudad: "",
         capacidad: 0,
@@ -81,12 +88,21 @@ export const saveEditCancha = (id) => {
   const nombreCancha = state.form.nombreCancha || state.form.nombre;
   const dto = {
     nombreCancha: nombreCancha?.trim() || c.nombreCancha || c.nombre,
-    categoria: state.form.categoria || c.categoria || "ELITE",
+    categoria: state.form.categoria || c.categoria || "FUTBOL_11",
     fueraDeJuego:
       state.form.fueraDeJuego !== undefined
-        ? state.form.fueraDeJuego
-        : c.fueraDeJuego,
-    estado: state.form.estado !== undefined ? state.form.estado : c.estado,
+        ? Boolean(state.form.fueraDeJuego)
+        : Boolean(c.fueraDeJuego),
+    estado:
+      state.form.estado !== undefined
+        ? Boolean(state.form.estado)
+        : c.estado !== undefined
+        ? Boolean(c.estado)
+        : true,
+    necesitaViaje:
+      state.form.necesitaViaje !== undefined
+        ? Boolean(state.form.necesitaViaje)
+        : Boolean(c.necesitaViaje),
   };
 
   // Optimistic local update
@@ -96,6 +112,7 @@ export const saveEditCancha = (id) => {
     categoria: dto.categoria,
     fueraDeJuego: dto.fueraDeJuego,
     estado: dto.estado,
+    necesitaViaje: dto.necesitaViaje,
   });
   updateCanchaInStorage(state, c);
   closeModal();

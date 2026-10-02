@@ -18,6 +18,7 @@ export const saveArbitro = () => {
     estadoSistema,
     disponibleSabado,
     disponibleDomingo,
+    tieneAuto,
     categoria,
     talleCamiseta,
     talleShort,
@@ -33,17 +34,22 @@ export const saveArbitro = () => {
         ? estado
         : true;
 
+  const rolSeleccionado = state.form.rol || "ARBITRO";
+  const rolesArray = state.form.roles || [rolSeleccionado];
+
   const dto = {
     nombre: nombre.trim(),
     apellido: apellido.trim(),
-    rol: "Árbitro Principal",
+    rol: rolSeleccionado,
+    roles: rolesArray,
     whatsapp: whatsapp?.trim() || "",
     estadoSistema: isActivo,
     estado: isActivo,
     disponibleSabado: disponibleSabado !== undefined ? disponibleSabado : true,
     disponibleDomingo:
       disponibleDomingo !== undefined ? disponibleDomingo : true,
-    categoria: categoria || "INCIAL",
+    tieneAuto: Boolean(tieneAuto),
+    categoria: categoria || "INICIAL",
     talleCamiseta: talleCamiseta || "M",
     talleShort: talleShort || "M",
   };

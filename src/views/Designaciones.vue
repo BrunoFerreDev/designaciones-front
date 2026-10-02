@@ -36,7 +36,11 @@
         >
           <i class="ti ti-brand-whatsapp" style="font-size: 16px"></i>Compartir WhatsApp
         </button>
-        <button class="btn primary" @click="openModal('addDesignacion')">
+        <button
+          v-if="canManageDesignaciones()"
+          class="btn primary"
+          @click="openModal('addDesignacion')"
+        >
           <i class="ti ti-plus"></i>Nueva designación
         </button>
       </div>
@@ -260,6 +264,7 @@ import {
   openModal,
   loadDesignacionesRangoActual,
   loadArbitrosDesignados,
+  canManageDesignaciones,
 } from "../store";
 import DesignacionesRefereeSearch from "../components/designaciones/DesignacionesRefereeSearch.vue";
 import DesignacionColumnSection from "../components/designaciones/DesignacionColumnSection.vue";

@@ -335,6 +335,7 @@
       >
         <!-- Delete Sanción -->
         <button
+          v-if="canManageSuspensiones()"
           class="btn danger"
           @click="handleDeleteClick"
           style="
@@ -409,6 +410,7 @@ import {
   formatFecha,
   deleteSuspencion,
   loadSuspensiones,
+  canManageSuspensiones,
 } from "../store";
 
 // Obtener la suspensión correspondiente

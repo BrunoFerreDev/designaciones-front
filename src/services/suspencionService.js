@@ -10,7 +10,7 @@ const getByArbitro = (idArbitro, page = 0, size = 50) =>
 
 const getAll = (page = 0, size = 100) =>
   api
-    .get("/arbitros/suspenciones", { params: { page, size } })
+    .get("/suspenciones", { params: { page, size } })
     .then((r) => r.data);
 
 const deleteSuspencion = (idSuspencion) =>

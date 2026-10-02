@@ -26,7 +26,15 @@
       <label class="form-label">¿Fuera de juego?</label>
       <label class="checkbox-label">
         <input v-model="state.form.fueraDeJuego" type="checkbox" />
-        Fuera de juego (No disponible temporalmente)
+        Sanciona fuera de juego / offside (requiere líneas)
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">¿Requiere viaje?</label>
+      <label class="checkbox-label">
+        <input v-model="state.form.necesitaViaje" type="checkbox" />
+        Requiere traslado fuera de zona urbana
       </label>
     </div>
 
@@ -34,7 +42,7 @@
       <label class="form-label">Estado</label>
       <label class="checkbox-label">
         <input v-model="state.form.estado" type="checkbox" />
-        Activa (Disponible para designar)
+        Habilitada (Disponible para designar)
       </label>
     </div>
 

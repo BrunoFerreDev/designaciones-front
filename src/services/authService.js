@@ -9,10 +9,12 @@ import api from "./api";
  * @param {string} whatsapp - Nombre de usuario o teléfono
  * @param {string} contrasenia - Contraseña
  */
-export const login = async (whatsapp, contrasenia) => {
+export const login = async (usernameOrWhatsapp, passwordOrContrasenia) => {
   const response = await api.post("/auth/login", {
-    whatsapp,
-    contrasenia,
+    username: usernameOrWhatsapp,
+    password: passwordOrContrasenia,
+    whatsapp: usernameOrWhatsapp,
+    contrasenia: passwordOrContrasenia,
   });
   return response.data;
 };

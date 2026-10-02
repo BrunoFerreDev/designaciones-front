@@ -40,7 +40,14 @@ export const state = reactive({
   suspensiones: [],
   arbitrosDesignadosMap: {},
   isAuthenticated: !!localStorage.getItem("jwt_token"),
-  user: JSON.parse(localStorage.getItem("user")) || null,
+  user: (() => {
+    try {
+      const raw = localStorage.getItem("user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })(),
   token: localStorage.getItem("jwt_token") || null,
 });
 

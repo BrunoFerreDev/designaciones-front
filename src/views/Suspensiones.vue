@@ -31,9 +31,9 @@
         </div>
       </div>
 
-      <div class="grid-2 mt-4">
+      <div :class="canManageSuspensiones() ? 'grid-2 mt-4' : 'mt-4'">
         <!-- Columna Izquierda: Formulario de Nueva Sanción -->
-        <SuspensionForm />
+        <SuspensionForm v-if="canManageSuspensiones()" />
 
         <!-- Columna Derecha: Historial de Sanciones -->
         <SuspensionHistory />
@@ -44,7 +44,7 @@
 
 <script setup>
 import { computed, onMounted } from "vue";
-import { state, loadSuspensiones, getArbitro } from "../store";
+import { state, loadSuspensiones, getArbitro, canManageSuspensiones } from "../store";
 import SuspensionForm from "../components/SuspensionForm.vue";
 import SuspensionHistory from "../components/SuspensionHistory.vue";
 

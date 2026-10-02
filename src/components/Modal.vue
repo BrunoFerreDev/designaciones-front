@@ -62,6 +62,9 @@
     <ModalComparativaFinesDeSemana
       v-if="state.modal.type === 'comparativaWeekend'"
     />
+
+    <!-- Aranceles Vigentes -->
+    <ModalArancelesVigentes v-if="state.modal.type === 'arancelesVigentes'" />
   </div>
 </template>
 
@@ -80,6 +83,7 @@ import ModalCambiarEstado from "./ModalCambiarEstado.vue";
 import ModalEditDesignacion from "./ModalEditDesignacion.vue";
 import ModalArbitrosPorDia from "./ModalArbitrosPorDia.vue";
 import ModalComparativaFinesDeSemana from "./ModalComparativaFinesDeSemana.vue";
+import ModalArancelesVigentes from "./ModalArancelesVigentes.vue";
 
 const modalStyle = computed(() => {
   const type = state.modal?.type;
@@ -95,6 +99,13 @@ const modalStyle = computed(() => {
       width: "95vw",
       maxWidth: "1050px",
       maxHeight: "92vh",
+    };
+  }
+  if (type === "arancelesVigentes") {
+    return {
+      width: "95vw",
+      maxWidth: "760px",
+      maxHeight: "90vh",
     };
   }
   if (type === "viewDesignacion" || type === "detalleDesignacion") {

@@ -587,6 +587,9 @@ const porcentajeCumplimiento = computed(() => {
 watch(
   () => route.query.arbitro,
   (newArbitroId) => {
+    if (isArbitro()) {
+      return;
+    }
     if (newArbitroId && newArbitroId !== selectedArbitroId.value) {
       selectedArbitroId.value = newArbitroId;
       pageCanchas.value = 0;
@@ -601,7 +604,9 @@ watch(
   }
 );
 
-onMounted(() => {
+onMounted(async () => {
+  inicializarFechas();
+
   if (!state.arbitros || state.arbitros.length === 0) {
     loadArbitros();
   }
@@ -614,8 +619,6 @@ onMounted(() => {
   if (!state.canchas || state.canchas.length === 0) {
     loadCanchas();
   }
-
-  inicializarFechas();
 
   // Si viene en query param ?arbitro=X
   if (route.query.arbitro) {

@@ -27,6 +27,13 @@
             {{ arbitro.nombre }} {{ arbitro.apellido }}
           </span>
           <span :class="['badge', categoryClass]">{{ categoryLabel }}</span>
+          <span
+            v-if="systemRoleBadge"
+            :class="['badge border', systemRoleBadge.class]"
+            style="font-size: 10px; font-weight: 600"
+          >
+            {{ systemRoleBadge.label }}
+          </span>
         </div>
 
         <div class="flex items-center gap-3 text-xs text-slate-500 mt-1.5 flex-wrap">
@@ -103,6 +110,13 @@
             👕 {{ arbitro.talleCamiseta || "M" }} · 🩳
             {{ arbitro.talleShort || "M" }}
           </span>
+          <span
+            v-if="arbitro.tieneAuto"
+            class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+            title="Cuenta con vehículo propio"
+          >
+            🚗 Tiene auto
+          </span>
         </div>
       </div>
     </div>
@@ -128,6 +142,7 @@
       </router-link>
 
       <button
+        v-if="canManageArbitros()"
         class="btn"
         @click="openModal('editArbitro', arbitro.idArbitro)"
         style="
@@ -193,43 +208,45 @@
       </template>
 
       <!-- Botón de Icono para Cambiar Estado (Trash si está activo / Activar si está inactivo) -->
-      <button
-        v-if="isActivo"
-        class="btn danger"
-        @click="handleToggle('estado')"
-        :disabled="updating"
-        style="padding: 6px 10px; font-size: 13px;"
-        title="Deshabilitar árbitro del sistema"
-      >
-        <i
-          v-if="updating"
-          class="ti ti-loader"
-          style="animation: spin 1s linear infinite;"
-        ></i>
-        <i v-else class="ti ti-trash"></i>
-      </button>
+      <template v-if="canManageArbitros()">
+        <button
+          v-if="isActivo"
+          class="btn danger"
+          @click="handleToggle('estado')"
+          :disabled="updating"
+          style="padding: 6px 10px; font-size: 13px;"
+          title="Deshabilitar árbitro del sistema"
+        >
+          <i
+            v-if="updating"
+            class="ti ti-loader"
+            style="animation: spin 1s linear infinite;"
+          ></i>
+          <i v-else class="ti ti-trash"></i>
+        </button>
 
-      <button
-        v-else
-        class="btn"
-        @click="handleToggle('estado')"
-        :disabled="updating"
-        style="
-          padding: 6px 10px;
-          font-size: 13px;
-          border-color: #bbf7d0;
-          background: #f0fdf4;
-          color: #15803d;
-        "
-        title="Habilitar árbitro en el sistema"
-      >
-        <i
-          v-if="updating"
-          class="ti ti-loader"
-          style="animation: spin 1s linear infinite;"
-        ></i>
-        <i v-else class="ti ti-circle-check"></i>
-      </button>
+        <button
+          v-else
+          class="btn"
+          @click="handleToggle('estado')"
+          :disabled="updating"
+          style="
+            padding: 6px 10px;
+            font-size: 13px;
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+            color: #15803d;
+          "
+          title="Habilitar árbitro en el sistema"
+        >
+          <i
+            v-if="updating"
+            class="ti ti-loader"
+            style="animation: spin 1s linear infinite;"
+          ></i>
+          <i v-else class="ti ti-circle-check"></i>
+        </button>
+      </template>
     </div>
   </div>
 </template>
@@ -242,6 +259,7 @@ import {
   updateArbitroDisponibilidad,
   deleteArbitro,
   isArbitroActivo,
+  canManageArbitros,
 } from "../store";
 
 const props = defineProps({
@@ -286,6 +304,20 @@ const categoryLabel = computed(() => {
     INCIAL: "Inicial",
   };
   return map[props.arbitro.categoria] || props.arbitro.categoria || "Inicial";
+});
+
+const systemRoleBadge = computed(() => {
+  const r = String(props.arbitro.rol || props.arbitro.roles?.[0] || "").toUpperCase();
+  if (r === "PRESIDENTE") {
+    return { label: "👑 Presidente", class: "bg-purple-100 text-purple-800 border-purple-200" };
+  }
+  if (r === "SECRETARIO") {
+    return { label: "📝 Secretario", class: "bg-blue-100 text-blue-800 border-blue-200" };
+  }
+  if (r === "DESIGNADOR") {
+    return { label: "📋 Designador", class: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+  }
+  return null;
 });
 
 const categoryClass = computed(() => {

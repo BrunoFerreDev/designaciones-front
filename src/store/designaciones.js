@@ -1,5 +1,5 @@
 import { state } from "./state";
-import { getCancha, sortDesignaciones, formatLocalDateTime } from "./helpers";
+import { getCancha, sortDesignaciones, formatLocalDateTime, minArbitros } from "./helpers";
 import { closeModal } from "./modal";
 import {
   persistDesignacionesStorage,
@@ -31,18 +31,6 @@ export const loadDesignacionesRangoActual = async () => {
       const res = await designacionService.getDesignacionesRangoActual();
       const list = Array.isArray(res) ? res : res?.data || [];
 
-      const incompletas = list.filter((d) => d.estadoDesignacion === 0);
-      const completas = list.filter((d) => d.estadoDesignacion === 1);
-      const finalizadas = list.filter((d) => d.estadoDesignacion === 2);
-      const aceptadas = list.filter((d) => d.estadoDesignacion === 3);
-      const suspendidas = list.filter((d) => d.estadoDesignacion === 4);
-
-      state.designacionesIncompletas = sortDesignaciones(incompletas);
-      state.designaciones = sortDesignaciones(completas);
-      state.designacionesFinalizadas = sortDesignaciones(finalizadas);
-      state.designacionesAceptadas = sortDesignaciones(aceptadas);
-      state.designacionesSuspendidas = sortDesignaciones(suspendidas);
-
       // Pre-cargar árbitros asignados en el mapa de forma concurrente y ordenada
       const loadPromises = list.map(async (d) => {
         const id = d.idDesignacion || d.id;
@@ -61,6 +49,35 @@ export const loadDesignacionesRangoActual = async () => {
       });
 
       await Promise.allSettled(loadPromises);
+
+      // Backend: 0: Pendiente, 1: Aceptada, 2: Finalizada, 3: Cancelada
+      const pendientes = list.filter((d) => d.estadoDesignacion === 0);
+      const aceptadas = list.filter((d) => d.estadoDesignacion === 1);
+      const finalizadas = list.filter((d) => d.estadoDesignacion === 2);
+      const canceladas = list.filter(
+        (d) => d.estadoDesignacion === 3 || d.estadoDesignacion === 4,
+      );
+
+      const incompletas = [];
+      const completas = [];
+      for (const d of pendientes) {
+        const id = d.idDesignacion || d.id;
+        const assigned =
+          d.arbitrosDesignados || state.arbitrosDesignadosMap[id] || [];
+        const req = minArbitros(d.cantidadPartidos);
+        if (assigned.length >= req) {
+          completas.push(d);
+        } else {
+          incompletas.push(d);
+        }
+      }
+
+      state.designacionesIncompletas = sortDesignaciones(incompletas);
+      state.designaciones = sortDesignaciones(completas);
+      state.designacionesAceptadas = sortDesignaciones(aceptadas);
+      state.designacionesFinalizadas = sortDesignaciones(finalizadas);
+      state.designacionesSuspendidas = sortDesignaciones(canceladas);
+
       persistDesignacionesStorage(state);
     } catch (e) {
       console.warn("Failed to load designaciones for current range (-7 to +7 days)", e);
@@ -135,7 +152,7 @@ export const loadDesignacionesArbitros = async (id) => {
 };
 
 export const saveDesignacion = () => {
-  const { canchaId, fecha, cantidadPartidos, etapaCampeonato } = state.form;
+  const { canchaId, fecha, cantidadPartidos, etapaCampeonato, detalle } = state.form;
   const c = getCancha(canchaId);
   if (!c || !fecha || !cantidadPartidos) {
     alert("Completá cancha, fecha y cantidad de partidos.");
@@ -152,6 +169,7 @@ export const saveDesignacion = () => {
     fecha: formattedFecha,
     cantidadPartidos,
     etapaCampeonato: etapaCampeonato || "FECHA_NORMAL",
+    ...(detalle ? { detalle: detalle.trim() } : {}),
   };
 
   designacionService

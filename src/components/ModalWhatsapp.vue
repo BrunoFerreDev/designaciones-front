@@ -187,13 +187,23 @@ const meses = [
   "diciembre",
 ]
 
+const isCancelada = (d) => {
+  if (!d) return true;
+  const estado = d.estadoDesignacion !== undefined ? Number(d.estadoDesignacion) : Number(d.estado);
+  if (estado === 3 || estado === 4) return true;
+  if (d.cancelada === true || d.suspendida === true) return true;
+  const detalle = (d.detalleDesignacion || d.detalle || "").toLowerCase();
+  if (detalle.includes("cancelad") || detalle.includes("suspendid")) return true;
+  return false;
+};
+
 const getAllDesignaciones = () => [
   ...state.designacionesIncompletas,
   ...state.designaciones,
   ...state.designacionesAConfirmar,
   ...state.designacionesFinalizadas,
   ...(state.designacionesAceptadas || []),
-]
+].filter((d) => !isCancelada(d))
 
 const allRelevantDesignaciones = computed(() => {
   const all = getAllDesignaciones()
@@ -202,7 +212,7 @@ const allRelevantDesignaciones = computed(() => {
       (d) => String(d.idDesignacion || d.id) === String(state.modal?.id)
     )
   }
-  return all.filter((d) => d.estadoDesignacion === 1 || d.estado === 1 || d.estadoDesignacion === 3)
+  return all.filter((d) => d.estadoDesignacion === 1 || d.estado === 1)
 })
 
 const getDayOfWeek = (fechaStr) => {
@@ -291,7 +301,7 @@ const getFilteredList = () => {
     )
   } else {
     list = all.filter(
-      (d) => d.estadoDesignacion === 1 || d.estado === 1 || d.estadoDesignacion === 3
+      (d) => d.estadoDesignacion === 1 || d.estado === 1
     )
     if (filterDay.value === "sabado") {
       list = list.filter((d) => getDayOfWeek(d.fecha) !== 0)

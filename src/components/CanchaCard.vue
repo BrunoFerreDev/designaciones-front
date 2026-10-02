@@ -15,7 +15,7 @@
           </span>
         </div>
       </div>
-      <div class="flex gap-2">
+      <div v-if="canManageCanchas()" class="flex gap-2">
         <button
           class="btn"
           @click="openModal('editCancha', cancha.id)"
@@ -32,7 +32,7 @@
           @click="handleToggleEstado"
           :disabled="updating"
           style="padding: 5px 9px"
-          title="Eliminar cancha"
+          title="Inhabilitar cancha"
         >
           <i
             v-if="updating"
@@ -52,7 +52,7 @@
             background: #f0fdf4;
             color: #15803d;
           "
-          title="Activar cancha"
+          title="Habilitar cancha"
         >
           <i
             v-if="updating"
@@ -63,7 +63,7 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-3 mt-3 mb-2 flex-wrap">
+    <div class="flex items-center gap-2 mt-3 mb-2 flex-wrap">
       <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
         Categoría: <strong>{{ cancha.categoria || "N/A" }}</strong>
       </span>
@@ -71,7 +71,14 @@
         class="text-xs font-semibold px-2 py-1 rounded-md"
         :class="cancha.fueraDeJuego ? 'text-amber-800 bg-amber-50' : 'text-blue-800 bg-blue-50'"
       >
-        Fuera de juego: {{ cancha.fueraDeJuego ? "Sí" : "No" }}
+        Offside: {{ cancha.fueraDeJuego ? "Sí" : "No" }}
+      </span>
+      <span
+        v-if="cancha.necesitaViaje"
+        class="text-xs font-semibold px-2 py-1 rounded-md text-purple-800 bg-purple-50"
+        title="Requiere viaje o traslado fuera de la zona urbana"
+      >
+        🚗 Requiere viaje
       </span>
     </div>
 
@@ -82,7 +89,7 @@
           class="font-semibold" 
           :class="isActiva ? 'text-emerald-600' : 'text-slate-400'"
         >
-          {{ isActiva ? "Activa" : "Inactiva" }}
+          {{ isActiva ? "Habilitada" : "Inhabilitada" }}
         </span>
       </span>
       <span class="text-slate-500" v-if="cancha.ciudad">
@@ -94,7 +101,7 @@
 
 <script setup>
 import { ref, computed } from "vue";
-import { openModal, toggleCanchaEstado, isCanchaActiva } from "../store";
+import { openModal, toggleCanchaEstado, isCanchaActiva, canManageCanchas } from "../store";
 
 const props = defineProps({
   cancha: {

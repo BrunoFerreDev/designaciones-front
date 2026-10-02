@@ -145,6 +145,17 @@
           </div>
         </div>
 
+        <div class="form-group" style="margin-top: 16px">
+          <label class="form-label">Detalle / Observación (opcional)</label>
+          <textarea
+            v-model="state.form.detalle"
+            class="form-input"
+            rows="2"
+            placeholder="Ej: Jornada regular de juveniles..."
+            style="resize: vertical; font-size: 13px"
+          ></textarea>
+        </div>
+
         <div class="modal-footer">
           <button class="btn" @click="currentStep = 1">Atrás</button>
           <button

@@ -27,8 +27,8 @@ const loadData = () => {
     if (state.isAuthenticated) {
         loadArbitros();
         loadArbitrosNoDisponibles();
-        loadCanchas();
         loadSuspensiones();
+        loadCanchas();
     }
 };
 

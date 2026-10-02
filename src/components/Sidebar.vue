@@ -48,10 +48,24 @@
         </router-link>
       </div>
 
-      <!-- Footer: Logout (Always pinned at the bottom) -->
+      <!-- Footer: User info & Logout (Always pinned at the bottom) -->
       <div
         class="mt-auto p-4 border-b border-slate-200/80 bg-[#f8fafc] shrink-0"
       >
+        <div class="px-3 py-2 mb-2 bg-slate-200/50 rounded-lg flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+            {{ userInitial }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-800 truncate leading-tight" :title="userName">
+              {{ userName }}
+            </div>
+            <div class="text-[10px] text-emerald-700 font-medium leading-tight mt-0.5 truncate">
+              {{ userRoleLabel }}
+            </div>
+          </div>
+        </div>
+
         <button
           type="button"
           @click="handleLogout"
@@ -186,10 +200,24 @@
               </router-link>
             </div>
 
-            <!-- Drawer Footer: Logout (Pinned to bottom of drawer) -->
+            <!-- Drawer Footer: User info & Logout (Pinned to bottom of drawer) -->
             <div
               class="mt-auto p-4 border-b border-slate-200/80 bg-white shrink-0"
             >
+              <div class="px-3 py-2 mb-2 bg-slate-100 rounded-lg flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                  {{ userInitial }}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold text-slate-800 truncate leading-tight" :title="userName">
+                    {{ userName }}
+                  </div>
+                  <div class="text-[10px] text-emerald-700 font-medium leading-tight mt-0.5 truncate">
+                    {{ userRoleLabel }}
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="button"
                 @click="handleLogout"
@@ -212,13 +240,32 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
-import { logoutUser } from "../store";
+import {
+  state,
+  logoutUser,
+  getUserRoleLabel,
+  canAccessComparador,
+  canRegisterHistorico,
+} from "../store";
 
 const route = useRoute();
 const isDrawerOpen = ref(false);
 
+const userName = computed(() => {
+  return state.user?.nombreCompleto || state.user?.username || "Usuario";
+});
+
+const userRoleLabel = computed(() => {
+  return getUserRoleLabel();
+});
+
+const userInitial = computed(() => {
+  const name = userName.value.trim();
+  return name ? name.charAt(0) : "U";
+});
+
 // Full Navigation List with Icons matching the reference structure
-const navItems = [
+const allNavItems = [
   { id: "dashboard", path: "/", icon: "ti-dashboard", label: "Resumen" },
   { id: "arbitros", path: "/arbitros", icon: "ti-users", label: "Árbitros" },
   { id: "canchas", path: "/canchas", icon: "ti-map-pin", label: "Canchas" },
@@ -255,18 +302,28 @@ const navItems = [
   },
 ];
 
-// 4 primary items shown in Mobile Bottom Bar
-const primaryNavItems = [
-  { id: "dashboard", path: "/", icon: "ti-dashboard", label: "Resumen" },
-  { id: "arbitros", path: "/arbitros", icon: "ti-users", label: "Árbitros" },
-  { id: "canchas", path: "/canchas", icon: "ti-map-pin", label: "Canchas" },
-  {
-    id: "designaciones",
-    path: "/designaciones",
-    icon: "ti-clipboard-list",
-    label: "Designaciones",
-  },
-];
+const navItems = computed(() => {
+  return allNavItems.filter((item) => {
+    if (item.id === "comparador" && !canAccessComparador()) return false;
+    if (item.id === "historico" && !canRegisterHistorico()) return false;
+    return true;
+  });
+});
+
+// Primary items shown in Mobile Bottom Bar
+const primaryNavItems = computed(() => {
+  return [
+    { id: "dashboard", path: "/", icon: "ti-dashboard", label: "Resumen" },
+    { id: "arbitros", path: "/arbitros", icon: "ti-users", label: "Árbitros" },
+    { id: "canchas", path: "/canchas", icon: "ti-map-pin", label: "Canchas" },
+    {
+      id: "designaciones",
+      path: "/designaciones",
+      icon: "ti-clipboard-list",
+      label: "Designaciones",
+    },
+  ];
+});
 
 // Secondary items to highlight Menu if active
 const secondaryNavPaths = [

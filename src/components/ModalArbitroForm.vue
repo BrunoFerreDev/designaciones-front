@@ -87,6 +87,14 @@
     </div>
 
     <div class="form-group">
+      <label class="form-label">Movilidad Propia</label>
+      <label class="checkbox-label">
+        <input v-model="state.form.tieneAuto" type="checkbox" />
+        Dispone de auto / vehículo propio
+      </label>
+    </div>
+
+    <div class="form-group">
       <label class="form-label">Disponibilidad por Día</label>
       <div style="display: flex; gap: 20px; align-items: center; margin-top: 6px;">
         <label class="checkbox-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
@@ -100,6 +108,43 @@
       </div>
     </div>
 
+    <!-- Rol en el Sistema (Solo Superusuario) -->
+    <div
+      v-if="isSuperuser()"
+      class="form-group"
+      style="
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 14px;
+        margin-bottom: 14px;
+      "
+    >
+      <label
+        class="form-label"
+        style="
+          color: #166534;
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-bottom: 6px;
+        "
+      >
+        <i class="ti ti-shield-lock" style="font-size: 16px"></i> Rol en el Sistema (Gestión Superusuario)
+      </label>
+      <select v-model="state.form.rol" class="form-input" style="background: white">
+        <option value="ARBITRO">Árbitro (Estándar)</option>
+        <option value="DESIGNADOR">Designador (Gestión de designaciones)</option>
+        <option value="SECRETARIO">Secretario (Canchas, árbitros y suspensiones)</option>
+        <option value="PRESIDENTE">Presidente (Acceso administrativo total)</option>
+      </select>
+      <div style="font-size: 11px; color: #15803d; margin-top: 4px">
+        Asignar un rol de gestión autoriza a este usuario a acceder a este portal administrativo.
+      </div>
+    </div>
+
     <div class="modal-footer">
       <button class="btn" @click="closeModal">Cancelar</button>
       <button class="btn primary" @click="saveArbitro">
@@ -110,5 +155,5 @@
 </template>
 
 <script setup>
-import { state, closeModal, saveArbitro, ROLES_ARB } from "../store";
+import { state, closeModal, saveArbitro, isSuperuser } from "../store";
 </script>

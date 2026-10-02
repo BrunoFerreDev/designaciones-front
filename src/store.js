@@ -5,4 +5,5 @@ export * from "./store/canchas";
 export * from "./store/arbitros";
 export * from "./store/suspensiones";
 export * from "./store/designaciones";
+export * from "./store/roles";
 export * from "./store/auth";
