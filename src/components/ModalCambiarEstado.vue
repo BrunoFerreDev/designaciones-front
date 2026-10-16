@@ -365,6 +365,8 @@ const getStateDescription = (estadoId) => {
       return "Jornada cancelada por motivos climáticos, de predio o fuerza mayor.";
     case 4:
       return "Jornada que comenzó pero fue interrumpida/suspendida durante el juego.";
+    case 5:
+      return "Postergada antes de disputarse (ej. lluvia previa). Cuadrilla congelada para reprogramar.";
     default:
       return "";
   }
@@ -393,6 +395,12 @@ const quickSuggestions = computed(() => {
         "Suspendida por lluvia en el 2do partido",
         "Suspendida por falta de luz",
         "Suspendida por incidentes",
+      ];
+    case 5:
+      return [
+        "Suspendida por condiciones climáticas",
+        "Suspendida por lluvia previa",
+        "Postergada para reprogramar",
       ];
     default:
       return ["Pendiente de completar asignación"];

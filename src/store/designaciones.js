@@ -50,12 +50,15 @@ export const loadDesignacionesRangoActual = async () => {
 
       await Promise.allSettled(loadPromises);
 
-      // Backend: 0: Pendiente, 1: Aceptada, 2: Finalizada, 3: Cancelada
+      // Backend: 0: Pendiente, 1: Aceptada, 2: Finalizada, 3: Cancelada, 4: Suspendida en juego, 5: Suspendida / Por reprogramar
       const pendientes = list.filter((d) => d.estadoDesignacion === 0);
       const aceptadas = list.filter((d) => d.estadoDesignacion === 1);
       const finalizadas = list.filter((d) => d.estadoDesignacion === 2);
       const canceladas = list.filter(
-        (d) => d.estadoDesignacion === 3 || d.estadoDesignacion === 4,
+        (d) =>
+          d.estadoDesignacion === 3 ||
+          d.estadoDesignacion === 4 ||
+          d.estadoDesignacion === 5,
       );
 
       const incompletas = [];

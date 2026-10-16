@@ -154,6 +154,15 @@
               <span class="text-[10px] text-slate-400 font-medium">
                 {{ arb.partidosDirigidos }} part.
               </span>
+              <button
+                v-if="designacion.editable !== false && canManageDesignaciones()"
+                @click.stop="handleReemplazarArbitro(arb)"
+                class="btn text-[10px]"
+                style="padding: 2px 5px; border-color: #93c5fd; color: #2563eb; background: #eff6ff"
+                title="Reemplazar árbitro"
+              >
+                <i class="ti ti-arrows-exchange"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -195,6 +204,29 @@
         <span>Ver detalle</span>
       </button>
 
+      <!-- Ver Historial y Trazabilidad -->
+      <button
+        class="btn text-xs"
+        style="
+          padding: 6px 12px;
+          gap: 6px;
+          border-color: #6366f1;
+          color: #4f46e5;
+          background: #eef2ff;
+        "
+        @click="
+          openModal(
+            'historialDesignacion',
+            designacion.idDesignacion || designacion.id,
+            designacion,
+          )
+        "
+        title="Ver historial de estados y trazabilidad de árbitros"
+      >
+        <i class="ti ti-history"></i>
+        <span>Historial</span>
+      </button>
+
       <!-- Asignar / Reasignar Automáticamente (para incompletas y completas) -->
       <button
         v-if="
@@ -232,7 +264,8 @@
           (designacion.estadoDesignacion === 0 ||
             designacion.estadoDesignacion === 1 ||
             designacion.estadoDesignacion === 3 ||
-            designacion.estadoDesignacion === 4) &&
+            designacion.estadoDesignacion === 4 ||
+            designacion.estadoDesignacion === 5) &&
           designacion.editable !== false &&
           canManageDesignaciones()
         "
@@ -255,10 +288,11 @@
         <span>Editar árbitros</span>
       </button>
 
-      <!-- Reprogramar Designación (para Canceladas o Suspendidas) -->
+      <!-- Suspender Jornada (para Estados 0, 1 o 4) -->
       <button
         v-if="
-          (designacion.estadoDesignacion === 3 ||
+          (designacion.estadoDesignacion === 0 ||
+            designacion.estadoDesignacion === 1 ||
             designacion.estadoDesignacion === 4) &&
           designacion.editable !== false &&
           canManageDesignaciones()
@@ -267,11 +301,47 @@
         style="
           padding: 6px 12px;
           gap: 6px;
-          border-color: #ff9800;
-          color: #ff9800;
+          border-color: #8b5cf6;
+          color: #7c3aed;
+          background: #f5f3ff;
         "
-        @click="handleReprogramar"
-        :disabled="loadingAction"
+        @click="
+          openModal(
+            'suspenderDesignacion',
+            designacion.idDesignacion || designacion.id,
+            designacion,
+          )
+        "
+        title="Suspender jornada (por lluvia o fuerza mayor)"
+      >
+        <i class="ti ti-player-pause"></i>
+        <span>Suspender</span>
+      </button>
+
+      <!-- Reprogramar Designación (para Estados 3, 4 o 5) -->
+      <button
+        v-if="
+          (designacion.estadoDesignacion === 3 ||
+            designacion.estadoDesignacion === 4 ||
+            designacion.estadoDesignacion === 5) &&
+          designacion.editable !== false &&
+          canManageDesignaciones()
+        "
+        class="btn text-xs"
+        style="
+          padding: 6px 12px;
+          gap: 6px;
+          border-color: #f59e0b;
+          color: #d97706;
+          background: #fffbeb;
+        "
+        @click="
+          openModal(
+            'reprogramarDesignacion',
+            designacion.idDesignacion || designacion.id,
+            designacion,
+          )
+        "
         title="Reprogramar designación"
       >
         <i class="ti ti-calendar-time"></i>
@@ -625,6 +695,16 @@ const handleReprogramar = async () => {
       loadingAction.value = false;
     }
   }
+};
+
+const handleReemplazarArbitro = (arb) => {
+  const idDesignacion = props.designacion.idDesignacion || props.designacion.id;
+  const idArbitro = arb.arbitro?.idArbitro || arb.idArbitro || arb.id;
+  openModal("reemplazarArbitro", idDesignacion, {
+    designacion: props.designacion,
+    idArbitroActual: idArbitro,
+    arbitro: arb.arbitro || arb,
+  });
 };
 
 const handleDelete = async () => {

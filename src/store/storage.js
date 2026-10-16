@@ -1,4 +1,4 @@
-import { sortDesignaciones } from "./helpers";
+import { sortDesignaciones, minArbitros } from "./helpers";
 
 // Claves únicas consolidadas en LocalStorage
 const KEYS = {
@@ -66,27 +66,35 @@ export const initLocalStorage = (state) => {
   }
 
   // 3. Designaciones: Una sola key, discriminada por estadoDesignacion
-  // 0: Pendiente a completar, 1: Completa/Aceptada, 2: Finalizada, 3: Cancelada
+  // 0: Pendiente a completar, 1: Aceptada/Completa, 2: Finalizada, 3: Cancelada, 4: Suspendida en juego, 5: Suspendida / Por reprogramar
   const designaciones = safeGet(KEYS.DESIGNACIONES, null);
   if (Array.isArray(designaciones) && designaciones.length > 0) {
-    state.designacionesIncompletas = sortDesignaciones(
-      designaciones.filter(
-        (d) => Number(d.estadoDesignacion) === 0 && !d.aConfirmar,
-      ),
+    const pendientes = designaciones.filter(
+      (d) => Number(d.estadoDesignacion) === 0 && !d.aConfirmar,
     );
-    state.designaciones = sortDesignaciones(
-      designaciones.filter(
-        (d) => Number(d.estadoDesignacion) === 1 && !d.aConfirmar,
-      ),
+    const incompletas = [];
+    const completas = [];
+    pendientes.forEach((d) => {
+      const id = d.idDesignacion || d.id;
+      const assigned = d.arbitrosDesignados || [];
+      const req = minArbitros(d.cantidadPartidos);
+      if (assigned.length >= req) {
+        completas.push(d);
+      } else {
+        incompletas.push(d);
+      }
+    });
+
+    state.designacionesIncompletas = sortDesignaciones(incompletas);
+    state.designaciones = sortDesignaciones(completas);
+    state.designacionesAceptadas = sortDesignaciones(
+      designaciones.filter((d) => Number(d.estadoDesignacion) === 1),
     );
     state.designacionesFinalizadas = sortDesignaciones(
       designaciones.filter((d) => Number(d.estadoDesignacion) === 2),
     );
-    state.designacionesAceptadas = sortDesignaciones(
-      designaciones.filter((d) => Number(d.estadoDesignacion) === 3),
-    );
     state.designacionesSuspendidas = sortDesignaciones(
-      designaciones.filter((d) => Number(d.estadoDesignacion) === 4),
+      designaciones.filter((d) => [3, 4, 5].includes(Number(d.estadoDesignacion))),
     );
     state.designacionesAConfirmar = sortDesignaciones(
       designaciones.filter((d) => Boolean(d.aConfirmar)),
@@ -187,23 +195,34 @@ export const updateDesignacionInStorage = (state, updatedDes) => {
   } else {
     // Discriminar por estado de designación en memoria reactiva
     switch (st) {
-      case 0:
-        state.designacionesIncompletas.push(merged);
+      case 0: {
+        const id = merged.idDesignacion || merged.id;
+        const assigned =
+          merged.arbitrosDesignados ||
+          state.arbitrosDesignadosMap[id] ||
+          state.arbitrosDesignadosMap[String(id)] ||
+          [];
+        const req = minArbitros(merged.cantidadPartidos);
+        if (assigned.length >= req) {
+          state.designaciones.push(merged);
+        } else {
+          state.designacionesIncompletas.push(merged);
+        }
         break;
+      }
       case 1:
-        state.designaciones.push(merged);
+        state.designacionesAceptadas.push(merged);
         break;
       case 2:
         state.designacionesFinalizadas.push(merged);
         break;
       case 3:
-        state.designacionesAceptadas.push(merged);
-        break;
       case 4:
+      case 5:
         state.designacionesSuspendidas.push(merged);
         break;
       default:
-        state.designaciones.push(merged);
+        state.designacionesIncompletas.push(merged);
         break;
     }
   }

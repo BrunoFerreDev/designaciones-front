@@ -110,6 +110,9 @@ export const getCanceladas = (page = 0, size = 50) =>
 export const getSuspendidas = (page = 0, size = 50) =>
   getByEstado(4, page, size);
 
+export const getSuspendidasPorReprogramar = (page = 0, size = 50) =>
+  getByEstado(5, page, size);
+
 // Marcar la jornada como Finalizada (estado 2) e impactar estadísticas/finanzas
 export const finalizarDesignacion = (idDesignacion, detalle) => {
   const params = detalle ? { detalle } : {};
@@ -122,11 +125,37 @@ export const finalizarDesignacion = (idDesignacion, detalle) => {
 export const aceptarDesignacion = (idDesignacion) =>
   api.put(`/designaciones/${idDesignacion}/aceptar`).then((r) => r.data);
 
-// Marca la designación para reprogramación
-export const reprogramarDesignacion = (idDesignacion) =>
-  api
-    .put(`/designaciones/${idDesignacion}/reprogramar`)
-    .then((r) => r.data);
+// Marca la designación para reprogramación sobre la misma entidad (sin duplicados)
+export const reprogramarDesignacion = (idDesignacion, nuevaFecha, motivo) =>
+  api.put(`/designaciones/${idDesignacion}/reprogramar`, null, {
+    params: {
+      ...(nuevaFecha ? { nuevaFecha } : {}),
+      ...(motivo ? { motivo } : {}),
+    },
+  }).then((r) => r.data || r);
+
+// Suspender designación (cambia a estado 5 y captura snapshot de árbitros)
+export const suspenderDesignacion = (idDesignacion, motivo) =>
+  api.put(`/designaciones/${idDesignacion}/suspender`, null, {
+    params: motivo ? { motivo } : undefined,
+  }).then((r) => r.data || r);
+
+// Reemplazo atómico de un árbitro
+export const reemplazarArbitro = (idDesignacion, idArbitroActual, idArbitroNuevo, motivo) =>
+  api.put(`/designaciones/${idDesignacion}/arbitros/${idArbitroActual}/reemplazar`, null, {
+    params: {
+      idArbitroNuevo,
+      ...(motivo ? { motivo } : {}),
+    },
+  }).then((r) => r.data || r);
+
+// Consultar historial de cambios de estado
+export const getHistorialEstados = (idDesignacion) =>
+  api.get(`/designaciones/${idDesignacion}/historial-estados`).then((r) => r.data || r);
+
+// Consultar trazabilidad histórica de árbitros
+export const getHistorialArbitros = (idDesignacion) =>
+  api.get(`/designaciones/${idDesignacion}/historial-arbitros`).then((r) => r.data || r);
 
 /**
  * Endpoint Unificado de Asignación de Árbitros
@@ -210,9 +239,14 @@ export default {
   getFinalizadas,
   getCanceladas,
   getSuspendidas,
+  getSuspendidasPorReprogramar,
   finalizarDesignacion,
   aceptarDesignacion,
   reprogramarDesignacion,
+  suspenderDesignacion,
+  reemplazarArbitro,
+  getHistorialEstados,
+  getHistorialArbitros,
   asignarArbitro,
   asignarArbitroManual,
   forzarAsignarArbitro,

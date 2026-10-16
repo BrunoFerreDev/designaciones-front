@@ -51,8 +51,50 @@ export const openModal = (type, id = null, data = null) => {
       apellido: "",
       whatsapp: "",
     };
-  } else if (type === "addDesignacion") {
-    state.form = { cantidadPartidos: 1, etapaCampeonato: "FECHA_NORMAL", detalle: "" }; // defaults para designación
+  } else if (type === "suspenderDesignacion" && id) {
+    state.form = {
+      idDesignacion: id,
+      motivo: "Suspendida por condiciones climáticas",
+    };
+  } else if (type === "reprogramarDesignacion" && id) {
+    const list = [
+      ...state.designacionesIncompletas,
+      ...state.designaciones,
+      ...state.designacionesFinalizadas,
+      ...state.designacionesAConfirmar,
+      ...(state.designacionesAceptadas || []),
+      ...(state.designacionesSuspendidas || []),
+    ];
+    const des = list.find((d) => (d.idDesignacion || d.id) === id) || data || {};
+    let defaultFecha = "";
+    if (des.fecha) {
+      try {
+        const d = new Date(des.fecha.replace(" ", "T"));
+        d.setDate(d.getDate() + 7);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const min = String(d.getMinutes()).padStart(2, "0");
+        defaultFecha = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+      } catch (e) {
+        console.warn("Error calculating default fecha for reprogramar", e);
+      }
+    }
+    state.form = {
+      idDesignacion: id,
+      nuevaFecha: defaultFecha,
+      motivo: "Reprogramada para la semana siguiente",
+    };
+  } else if (type === "reemplazarArbitro" && id) {
+    state.form = {
+      idDesignacion: id,
+      idArbitroActual: data?.idArbitroActual || data?.arbitro?.idArbitro || null,
+      idArbitroNuevo: null,
+      motivo: "",
+    };
+  } else if (type === "historialDesignacion" && id) {
+    state.form = { idDesignacion: id };
   } else if (type === "manageReferees" && id) {
     state.form = { idDesignacion: id };
   } else if ((type === "editDesignacion" || type === "changeStatus" || type === "cambiarEstado") && id) {

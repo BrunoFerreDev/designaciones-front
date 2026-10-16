@@ -297,11 +297,12 @@ export const isRefereeAssignedToDifferentCourtOnSameDay = (
 };
 
 export const ESTADOS_DESIGNACION = [
-  { id: 0, label: "Pendiente a completar", shortLabel: "Pendiente", badge: "badge-amber", color: "#d97706", bg: "#fef3c7" },
-  { id: 1, label: "Aceptada", shortLabel: "Aceptada", badge: "badge-blue", color: "#185fa5", bg: "#e0f2fe" },
-  { id: 2, label: "Jornada finalizada", shortLabel: "Finalizada", badge: "badge-green", color: "#0f6e56", bg: "#e1f5ee" },
-  { id: 3, label: "Jornada cancelada", shortLabel: "Cancelada", badge: "badge-red", color: "#b91c1c", bg: "#fee2e2" },
-  { id: 4, label: "Suspendida en juego", shortLabel: "Suspendida", badge: "badge-purple", color: "#7e22ce", bg: "#f3e8ff" },
+  { id: 0, label: "Pendiente a completar", shortLabel: "Pendiente", badge: "badge-amber", color: "#f59e0b", bg: "#fef3c7" },
+  { id: 1, label: "Aceptada / Completa", shortLabel: "Aceptada", badge: "badge-green", color: "#10b981", bg: "#e1f5ee" },
+  { id: 2, label: "Finalizada", shortLabel: "Finalizada", badge: "badge-blue", color: "#3b82f6", bg: "#e0f2fe" },
+  { id: 3, label: "Cancelada", shortLabel: "Cancelada", badge: "badge-red", color: "#ef4444", bg: "#fee2e2" },
+  { id: 4, label: "Suspendida en juego", shortLabel: "Susp. en juego", badge: "badge-orange", color: "#ea580c", bg: "#ffedd5" },
+  { id: 5, label: "Suspendida / Por reprogramar", shortLabel: "Por reprogramar", badge: "badge-purple", color: "#8b5cf6", bg: "#f3e8ff" },
 ];
 
 export const getEstadoDesignacionInfo = (estado) => {

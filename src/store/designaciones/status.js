@@ -168,10 +168,16 @@ export const finalizarDesignacionManual = async (
 
 export const reprogramarDesignacionManual = async (
   idDesignacion,
+  nuevaFecha = null,
+  motivo = null,
   reloadFn = null,
 ) => {
   try {
-    const res = await designacionService.reprogramarDesignacion(idDesignacion);
+    const res = await designacionService.reprogramarDesignacion(
+      idDesignacion,
+      nuevaFecha,
+      motivo,
+    );
     if (res && typeof res === "object" && (res.idDesignacion || res.id)) {
       updateDesignacionInStorage(state, res);
     }
@@ -181,7 +187,67 @@ export const reprogramarDesignacionManual = async (
     return res || { success: true };
   } catch (error) {
     console.error("Error al reprogramar designación", error);
-    alert("Hubo un error al intentar reprogramar la designación.");
+    throw error;
+  }
+};
+
+export const suspenderDesignacionManual = async (
+  idDesignacion,
+  motivo = "Suspendida por condiciones climáticas",
+  reloadFn = null,
+) => {
+  try {
+    const res = await designacionService.suspenderDesignacion(
+      idDesignacion,
+      motivo,
+    );
+    if (res && typeof res === "object" && (res.idDesignacion || res.id)) {
+      updateDesignacionInStorage(state, res);
+    }
+    if (reloadFn) {
+      await reloadFn();
+    }
+    return res || { success: true };
+  } catch (error) {
+    console.error("Error al suspender designación en backend:", error);
+    throw error;
+  }
+};
+
+export const reemplazarArbitroManual = async (
+  idDesignacion,
+  idArbitroActual,
+  idArbitroNuevo,
+  motivo = "",
+  reloadFn = null,
+) => {
+  try {
+    const res = await designacionService.reemplazarArbitro(
+      idDesignacion,
+      idArbitroActual,
+      idArbitroNuevo,
+      motivo,
+    );
+    delete state.arbitrosDesignadosMap[idDesignacion];
+    delete state.arbitrosDesignadosMap[String(idDesignacion)];
+    try {
+      const refs = await designacionService.getDesignados(idDesignacion);
+      const list = Array.isArray(refs) ? refs : refs?.data || refs || [];
+      state.arbitrosDesignadosMap[idDesignacion] = list;
+      state.arbitrosDesignadosMap[String(idDesignacion)] = list;
+    } catch (e) {
+      console.warn("Failed to reload designados after replace:", e);
+    }
+
+    if (res && typeof res === "object" && (res.idDesignacion || res.id)) {
+      updateDesignacionInStorage(state, res);
+    }
+    if (reloadFn) {
+      await reloadFn();
+    }
+    return res || { success: true };
+  } catch (error) {
+    console.error("Error al reemplazar árbitro en backend:", error);
     throw error;
   }
 };

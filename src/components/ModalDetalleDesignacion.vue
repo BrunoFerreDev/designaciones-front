@@ -277,28 +277,42 @@
               </div>
             </div>
 
-            <!-- WhatsApp Link -->
-            <a
-              v-if="arb.arbitro?.whatsapp || arb.whatsapp"
-              :href="
-                'https://wa.me/' +
-                (arb.arbitro?.whatsapp || arb.whatsapp).replace(/[^0-9+]/g, '')
-              "
-              target="_blank"
-              class="btn text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100"
-              style="
-                padding: 4px 8px;
-                font-size: 11px;
-                text-decoration: none;
-                display: inline-flex;
-                align-items: center;
-                gap: 4px;
-              "
-              title="Abrir WhatsApp"
-            >
-              <i class="ti ti-brand-whatsapp text-xs"></i>
-              <span>Contactar</span>
-            </a>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <!-- Reemplazar Árbitro -->
+              <button
+                v-if="canManageDesignaciones() && currentDesignacion?.editable !== false"
+                class="btn text-xs"
+                style="padding: 4px 8px; border-color: #93c5fd; color: #2563eb; background: #eff6ff"
+                @click="openReemplazar(arb)"
+                title="Reemplazar árbitro"
+              >
+                <i class="ti ti-arrows-exchange"></i>
+                <span>Reemplazar</span>
+              </button>
+
+              <!-- WhatsApp Link -->
+              <a
+                v-if="arb.arbitro?.whatsapp || arb.whatsapp"
+                :href="
+                  'https://wa.me/' +
+                  (arb.arbitro?.whatsapp || arb.whatsapp).replace(/[^0-9+]/g, '')
+                "
+                target="_blank"
+                class="btn text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100"
+                style="
+                  padding: 4px 8px;
+                  font-size: 11px;
+                  text-decoration: none;
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 4px;
+                "
+                title="Abrir WhatsApp"
+              >
+                <i class="ti ti-brand-whatsapp text-xs"></i>
+                <span>Contactar</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -319,25 +333,66 @@
       "
     >
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <!-- Reprogramar (para Canceladas o Suspendidas) -->
+        <!-- Ver Historial y Trazabilidad -->
+        <button
+          class="btn text-xs"
+          style="
+            border-color: #6366f1;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 6px 12px;
+            gap: 6px;
+          "
+          @click="openHistorial"
+          title="Ver historial de estados y trazabilidad"
+        >
+          <i class="ti ti-history"></i>
+          <span>Ver Historial</span>
+        </button>
+
+        <!-- Suspender Jornada (para Estados 0, 1 o 4) -->
         <button
           v-if="
             canManageDesignaciones() &&
-            (currentDesignacion?.estadoDesignacion === 3 ||
+            (currentDesignacion?.estadoDesignacion === 0 ||
+              currentDesignacion?.estadoDesignacion === 1 ||
               currentDesignacion?.estadoDesignacion === 4) &&
             currentDesignacion?.editable !== false
           "
           class="btn text-xs"
           style="
-            border-color: #ff9800;
-            color: #ff9800;
-            background: #fffaf0;
+            border-color: #8b5cf6;
+            color: #7c3aed;
+            background: #f5f3ff;
             padding: 6px 12px;
             gap: 6px;
           "
-          @click="handleReprogramar"
-          :disabled="loading"
-          title="Reprogramar designación para 7 días después"
+          @click="openSuspender"
+          title="Suspender jornada por lluvia o fuerza mayor"
+        >
+          <i class="ti ti-player-pause"></i>
+          <span>Suspender Jornada</span>
+        </button>
+
+        <!-- Reprogramar (para Estados 3, 4 o 5) -->
+        <button
+          v-if="
+            canManageDesignaciones() &&
+            (currentDesignacion?.estadoDesignacion === 3 ||
+              currentDesignacion?.estadoDesignacion === 4 ||
+              currentDesignacion?.estadoDesignacion === 5) &&
+            currentDesignacion?.editable !== false
+          "
+          class="btn text-xs"
+          style="
+            border-color: #f59e0b;
+            color: #d97706;
+            background: #fffbeb;
+            padding: 6px 12px;
+            gap: 6px;
+          "
+          @click="openReprogramar"
+          title="Reprogramar designación"
         >
           <i class="ti ti-calendar-time"></i>
           <span>Reprogramar</span>
@@ -551,6 +606,30 @@ const openEdit = () => {
 const openChangeStatus = () => {
   const id = designacionId.value;
   openModal("changeStatus", id, currentDesignacion.value);
+};
+
+const openHistorial = () => {
+  const id = designacionId.value;
+  openModal("historialDesignacion", id, currentDesignacion.value);
+};
+
+const openSuspender = () => {
+  const id = designacionId.value;
+  openModal("suspenderDesignacion", id, currentDesignacion.value);
+};
+
+const openReprogramar = () => {
+  const id = designacionId.value;
+  openModal("reprogramarDesignacion", id, currentDesignacion.value);
+};
+
+const openReemplazar = (arb) => {
+  const id = designacionId.value;
+  openModal("reemplazarArbitro", id, {
+    designacion: currentDesignacion.value,
+    idArbitroActual: arb.arbitro?.idArbitro || arb.idArbitro || arb.id,
+    arbitro: arb.arbitro || arb,
+  });
 };
 
 const handleReprogramar = async () => {

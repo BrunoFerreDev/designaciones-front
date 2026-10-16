@@ -65,6 +65,26 @@
 
     <!-- Aranceles Vigentes -->
     <ModalArancelesVigentes v-if="state.modal.type === 'arancelesVigentes'" />
+
+    <!-- Suspender Designación -->
+    <ModalSuspenderDesignacion
+      v-if="state.modal.type === 'suspenderDesignacion'"
+    />
+
+    <!-- Reprogramar Designación -->
+    <ModalReprogramarDesignacion
+      v-if="state.modal.type === 'reprogramarDesignacion'"
+    />
+
+    <!-- Reemplazar Árbitro -->
+    <ModalReemplazarArbitro
+      v-if="state.modal.type === 'reemplazarArbitro'"
+    />
+
+    <!-- Historial y Trazabilidad -->
+    <ModalHistorialDesignacion
+      v-if="state.modal.type === 'historialDesignacion'"
+    />
   </div>
 </template>
 
@@ -84,6 +104,10 @@ import ModalEditDesignacion from "./ModalEditDesignacion.vue";
 import ModalArbitrosPorDia from "./ModalArbitrosPorDia.vue";
 import ModalComparativaFinesDeSemana from "./ModalComparativaFinesDeSemana.vue";
 import ModalArancelesVigentes from "./ModalArancelesVigentes.vue";
+import ModalSuspenderDesignacion from "./ModalSuspenderDesignacion.vue";
+import ModalReprogramarDesignacion from "./ModalReprogramarDesignacion.vue";
+import ModalReemplazarArbitro from "./ModalReemplazarArbitro.vue";
+import ModalHistorialDesignacion from "./ModalHistorialDesignacion.vue";
 
 const modalStyle = computed(() => {
   const type = state.modal?.type;
@@ -101,6 +125,13 @@ const modalStyle = computed(() => {
       maxHeight: "92vh",
     };
   }
+  if (type === "historialDesignacion") {
+    return {
+      width: "95vw",
+      maxWidth: "880px",
+      maxHeight: "90vh",
+    };
+  }
   if (type === "arancelesVigentes") {
     return {
       width: "95vw",
@@ -115,7 +146,13 @@ const modalStyle = computed(() => {
       maxHeight: "90vh",
     };
   }
-  if (type === "viewSuspension" || type === "verSuspencion") {
+  if (
+    type === "viewSuspension" ||
+    type === "verSuspencion" ||
+    type === "reemplazarArbitro" ||
+    type === "suspenderDesignacion" ||
+    type === "reprogramarDesignacion"
+  ) {
     return {
       width: "95vw",
       maxWidth: "560px",

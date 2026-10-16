@@ -259,6 +259,14 @@ body {
   background: #f1efe8;
   color: #5f5e5a;
 }
+.badge-orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+.badge-purple {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
 
 /* PARTIDO ROW */
 .partido-row {

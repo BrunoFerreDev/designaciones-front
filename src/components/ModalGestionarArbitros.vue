@@ -309,19 +309,41 @@
               </div>
             </div>
 
-            <button
-              @click="removeReferee(arb.arbitro?.idArbitro)"
-              class="btn danger"
-              style="
-                padding: 6px;
-                border-radius: 6px;
-                border: none;
-                font-size: 14px;
-              "
-              title="Quitar de la designación"
-            >
-              <i class="ti ti-trash"></i>
-            </button>
+            <div style="display: flex; align-items: center; gap: 6px">
+              <button
+                @click="openReemplazarModal(arb)"
+                class="btn"
+                style="
+                  padding: 6px 10px;
+                  border-radius: 6px;
+                  border: 1px solid #93c5fd;
+                  background: #eff6ff;
+                  color: #2563eb;
+                  font-size: 12px;
+                  display: flex;
+                  align-items: center;
+                  gap: 4px;
+                "
+                title="Reemplazar árbitro en la cuadrilla"
+              >
+                <i class="ti ti-arrows-exchange"></i>
+                <span>Reemplazar</span>
+              </button>
+
+              <button
+                @click="removeReferee(arb.arbitro?.idArbitro)"
+                class="btn danger"
+                style="
+                  padding: 6px;
+                  border-radius: 6px;
+                  border: none;
+                  font-size: 14px;
+                "
+                title="Quitar de la designación"
+              >
+                <i class="ti ti-trash"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -475,13 +497,14 @@
 
 <script setup>
 import { onMounted, computed, ref } from "vue";
-import { closeModal } from "../store";
+import { closeModal, openModal } from "../store";
 import { useGestionarArbitros } from "../composables/useGestionarArbitros";
 import ModalUltimosDesignadosCancha from "./ModalUltimosDesignadosCancha.vue";
 
 const activeTab = ref("assign");
 
 const {
+  designacionId,
   designacion,
   canchaName,
   canchaId,
@@ -508,6 +531,14 @@ const {
   forceAssignReferee,
   removeReferee,
 } = useGestionarArbitros({ isHistorico: false });
+
+const openReemplazarModal = (arb) => {
+  openModal("reemplazarArbitro", designacionId.value, {
+    designacion: designacion.value,
+    idArbitroActual: arb.arbitro?.idArbitro || arb.idArbitro || arb.id,
+    arbitro: arb.arbitro || arb,
+  });
+};
 
 const handleAssignFromHistory = async (arbitroId) => {
   const result = await assignReferee(arbitroId);

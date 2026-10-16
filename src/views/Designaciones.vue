@@ -229,7 +229,7 @@
               color: var(--color-text-secondary);
             "
           >
-            ⏸️ Designaciones Suspendidas ({{ filteredSuspendidas.length }})
+            ⏸️ Designaciones Canceladas y Suspendidas ({{ filteredSuspendidas.length }})
           </div>
           <button
             class="btn"
