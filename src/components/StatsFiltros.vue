@@ -201,6 +201,62 @@
         </div>
       </div>
 
+      <!-- Filtros Adicionales: Estado, Canchas y Orden -->
+      <div v-if="showDetalleFiltros" class="flex flex-wrap items-center gap-2">
+        <!-- Estado -->
+        <div class="flex flex-col">
+          <label class="text-[11px] font-medium text-slate-500 mb-1">Estado</label>
+          <select
+            :value="estado"
+            @change="$emit('update:estado', $event.target.value)"
+            class="form-input text-xs h-[38px] px-2.5 rounded-lg border border-slate-200 bg-white"
+          >
+            <option value="">Todos</option>
+            <option value="0">Pendiente</option>
+            <option value="1">Aceptada / Completa</option>
+            <option value="2">Finalizada</option>
+            <option value="3">Cancelada</option>
+            <option value="4">Suspendida en juego</option>
+            <option value="5">Por reprogramar</option>
+          </select>
+        </div>
+
+        <!-- Canchas (Filtro por Cancha única o múltiple) -->
+        <div class="flex flex-col">
+          <label class="text-[11px] font-medium text-slate-500 mb-1">Cancha</label>
+          <select
+            :value="selectedCanchaId"
+            @change="handleCanchaChange($event.target.value)"
+            class="form-input text-xs h-[38px] px-2.5 rounded-lg border border-slate-200 bg-white max-w-[160px] truncate"
+          >
+            <option value="">Todas las canchas</option>
+            <option
+              v-for="c in canchasDisponibles"
+              :key="c.id || c.idCancha"
+              :value="c.id || c.idCancha"
+            >
+              {{ c.nombre || c.nombreCancha }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Dirección Orden (DESC/ASC) -->
+        <div v-if="showOrden" class="flex flex-col">
+          <label class="text-[11px] font-medium text-slate-500 mb-1">Orden</label>
+          <button
+            type="button"
+            class="btn h-[38px] px-3 flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-200"
+            @click="toggleOrden"
+            title="Cambiar dirección de orden"
+          >
+            <i
+              :class="['ti', localOrden === 'DESC' ? 'ti-sort-descending' : 'ti-sort-ascending']"
+            ></i>
+            <span>{{ localOrden === 'DESC' ? 'Recientes' : 'Antiguos' }}</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Acciones de Búsqueda y Orden -->
       <div class="flex gap-2 flex-wrap items-center">
         <button
@@ -226,7 +282,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
+import { ref, watch, computed } from "vue";
 
 const props = defineProps({
   fechaInicio: {
@@ -245,17 +301,35 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  showDetalleFiltros: {
+    type: Boolean,
+    default: false,
+  },
+  estado: {
+    type: [String, Number],
+    default: "",
+  },
+  idsCanchas: {
+    type: Array,
+    default: () => [],
+  },
+  canchasDisponibles: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const emit = defineEmits([
   "update:fechaInicio",
   "update:fechaFin",
   "update:orden",
+  "update:estado",
+  "update:idsCanchas",
   "buscar",
   "reiniciar",
 ]);
 
-const tipoFiltro = ref("rango"); // 'rango' | 'mes' | 'intervalo'
+const tipoFiltro = ref("rango"); // 'rango' | 'mes' | 'intervalo' | 'anio'
 
 const localOrden = ref(props.orden || "DESC");
 watch(
@@ -268,7 +342,22 @@ watch(
 const toggleOrden = () => {
   localOrden.value = localOrden.value === "DESC" ? "ASC" : "DESC";
   emit("update:orden", localOrden.value);
-  emit("buscar");
+};
+
+// Cancha individual seleccionada para el filtro
+const selectedCanchaId = computed(() => {
+  if (Array.isArray(props.idsCanchas) && props.idsCanchas.length > 0) {
+    return props.idsCanchas[0];
+  }
+  return "";
+});
+
+const handleCanchaChange = (val) => {
+  if (!val) {
+    emit("update:idsCanchas", []);
+  } else {
+    emit("update:idsCanchas", [Number(val)]);
+  }
 };
 
 // Rango libre local state
@@ -303,15 +392,16 @@ const MESES = [
   { val: 12, label: "Diciembre" },
 ];
 
-const ANIOS = [2024, 2025, 2026, 2027, 2028];
+const currentYear = new Date().getFullYear();
+const ANIOS = Array.from({ length: 6 }, (_, i) => currentYear - 3 + i);
 
-// Sincronizar desde propiedades
 watch(
   () => props.fechaInicio,
   (newVal) => {
     localFechaInicio.value = newVal;
   },
 );
+
 watch(
   () => props.fechaFin,
   (newVal) => {
@@ -327,36 +417,40 @@ const aplicarFiltro = () => {
     inicio = localFechaInicio.value;
     fin = localFechaFin.value;
   } else if (tipoFiltro.value === "mes") {
-    const y = anioSeleccionado.value;
-    const m = mesSeleccionado.value;
-    const lastDay = new Date(y, m, 0).getDate();
-    const mStr = String(m).padStart(2, "0");
-    inicio = `${y}-${mStr}-01`;
-    fin = `${y}-${mStr}-${String(lastDay).padStart(2, "0")}`;
+    const year = anioSeleccionado.value;
+    const month = mesSeleccionado.value;
+    const lastDay = new Date(year, month, 0).getDate();
+    const monthStr = String(month).padStart(2, "0");
+    inicio = `${year}-${monthStr}-01`;
+    fin = `${year}-${monthStr}-${String(lastDay).padStart(2, "0")}`;
   } else if (tipoFiltro.value === "intervalo") {
     const yIni = anioInicio.value;
-    const mIni = mesInicio.value;
+    const mIni = String(mesInicio.value).padStart(2, "0");
+    inicio = `${yIni}-${mIni}-01`;
+
     const yFin = anioFin.value;
     const mFin = mesFin.value;
-
     const lastDay = new Date(yFin, mFin, 0).getDate();
-
-    inicio = `${yIni}-${String(mIni).padStart(2, "0")}-01`;
     fin = `${yFin}-${String(mFin).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
   } else if (tipoFiltro.value === "anio") {
-    const y = anioSeleccionadoSimple.value;
-    inicio = `${y}-01-01`;
-    fin = `${y}-12-31`;
+    const year = anioSeleccionadoSimple.value;
+    inicio = `${year}-01-01`;
+    fin = `${year}-12-31`;
   }
 
   emit("update:fechaInicio", inicio);
   emit("update:fechaFin", fin);
-  emit("update:orden", localOrden.value);
   emit("buscar");
 };
 
 const handleReiniciar = () => {
   tipoFiltro.value = "rango";
+  localOrden.value = "DESC";
+  emit("update:orden", "DESC");
+  emit("update:estado", "");
+  emit("update:idsCanchas", []);
   emit("reiniciar");
 };
 </script>
+
+<style scoped></style>

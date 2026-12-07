@@ -166,22 +166,30 @@ export const deleteCancha = (id) => {
     });
 };
 
+let loadingCanchasPromise = null;
+
 export const loadCanchas = async (page = 0, size = 100) => {
-  try {
-    const res = await canchaService.getAll(page, size);
-    let canchas = Array.isArray(res) ? res : res.content || res;
-    state.canchas = canchas.map((c) => ({
-      id: c.idCancha || c.id,
-      nombre: c.nombreCancha || c.nombre,
-      ciudad: c.ciudad || "",
-      partidos: c.partidos || 0,
-      capacidad: c.capacidad || 0,
-      categoria: c.categoria || "",
-      fueraDeJuego: c.fueraDeJuego || false,
-      ...c,
-    }));
-    persistCanchasStorage(state);
-  } catch (e) {
-    console.warn("Failed to load canchas", e);
-  }
+  if (loadingCanchasPromise) return loadingCanchasPromise;
+  loadingCanchasPromise = (async () => {
+    try {
+      const res = await canchaService.getAll(page, size);
+      const canchas = Array.isArray(res) ? res : res.content || res;
+      state.canchas = canchas.map((c) => ({
+        id: c.idCancha || c.id,
+        nombre: c.nombreCancha || c.nombre,
+        ciudad: c.ciudad || "",
+        partidos: c.partidos || 0,
+        capacidad: c.capacidad || 0,
+        categoria: c.categoria || "",
+        fueraDeJuego: c.fueraDeJuego || false,
+        ...c,
+      }));
+      persistCanchasStorage(state);
+    } catch (e) {
+      console.warn("Failed to load canchas", e);
+    } finally {
+      loadingCanchasPromise = null;
+    }
+  })();
+  return loadingCanchasPromise;
 };

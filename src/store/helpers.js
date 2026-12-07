@@ -1,14 +1,33 @@
 import { computed } from "vue";
 import { state } from "./state";
 
-export const getCancha = (id) =>
-  state.canchas.find(
-    (c) =>
-      c.id === id ||
-      c.idCancha === id ||
-      String(c.id) === String(id) ||
-      String(c.idCancha) === String(id),
-  );
+const canchasById = computed(() => {
+  const map = new Map();
+  for (const c of state.canchas) {
+    if (c.id !== undefined && c.id !== null) map.set(String(c.id), c);
+    if (c.idCancha !== undefined && c.idCancha !== null) map.set(String(c.idCancha), c);
+  }
+  return map;
+});
+
+const arbitrosById = computed(() => {
+  const map = new Map();
+  const add = (a) => {
+    const rawId = a.idArbitro ?? a.id;
+    if (rawId === undefined || rawId === null) return;
+    map.set(String(rawId), a);
+    if (a.id !== undefined && a.id !== null) map.set(String(a.id), a);
+    if (a.idArbitro !== undefined && a.idArbitro !== null) map.set(String(a.idArbitro), a);
+  };
+  for (const a of state.arbitrosNoDisponibles || []) add(a);
+  for (const a of state.arbitros) add(a);
+  return map;
+});
+
+export const getCancha = (id) => {
+  if (id === undefined || id === null) return undefined;
+  return canchasById.value.get(String(id));
+};
 
 export const isCanchaActiva = (c) => {
   if (!c) return false;
@@ -16,21 +35,10 @@ export const isCanchaActiva = (c) => {
   return true;
 };
 
-export const getArbitro = (id) =>
-  state.arbitros.find(
-    (a) =>
-      a.idArbitro === id ||
-      a.id === id ||
-      String(a.idArbitro || a.id) === String(id) ||
-      Number(a.idArbitro || a.id) === Number(id),
-  ) ||
-  (state.arbitrosNoDisponibles || []).find(
-    (a) =>
-      a.idArbitro === id ||
-      a.id === id ||
-      String(a.idArbitro || a.id) === String(id) ||
-      Number(a.idArbitro || a.id) === Number(id),
-  );
+export const getArbitro = (id) => {
+  if (id === undefined || id === null) return undefined;
+  return arbitrosById.value.get(String(id)) || arbitrosById.value.get(String(Number(id)));
+};
 
 export const isArbitroActivo = (a) => {
   if (!a) return false;
@@ -172,16 +180,20 @@ export const sortDesignaciones = (list) => {
     return 0;
   };
 
-  return list.slice().sort((a, b) => {
-    const timeA = parseTime(a);
-    const timeB = parseTime(b);
-    if (timeA !== timeB) {
-      return timeB - timeA; // Descendente: de más recientes a más viejas
+  const decorated = list.map((item) => ({
+    item,
+    time: parseTime(item),
+    name: item.cancha?.nombreCancha || item.cancha?.nombre || "",
+  }));
+
+  decorated.sort((a, b) => {
+    if (a.time !== b.time) {
+      return b.time - a.time; // Descendente: de más recientes a más viejas
     }
-    const nameA = a.cancha?.nombreCancha || a.cancha?.nombre || "";
-    const nameB = b.cancha?.nombreCancha || b.cancha?.nombre || "";
-    return nameA.localeCompare(nameB);
+    return a.name.localeCompare(b.name);
   });
+
+  return decorated.map((d) => d.item);
 };
 
 export const getLocalDateString = (fechaStr) => {
@@ -262,18 +274,19 @@ export const isRefereeAssignedToDifferentCourtOnSameDay = (
 
   if (!targetDateStr) return false;
 
-  const allLists = [
-    ...state.designacionesIncompletas,
-    ...state.designaciones,
-    ...state.designacionesFinalizadas,
-    ...state.designacionesAConfirmar,
-    ...(state.designacionesAceptadas || []),
+  const targetId = targetDes.idDesignacion || targetDes.id;
+  const lists = [
+    state.designacionesIncompletas,
+    state.designaciones,
+    state.designacionesFinalizadas,
+    state.designacionesAConfirmar,
+    state.designacionesAceptadas || [],
   ];
 
-  for (const otherD of allLists) {
-    const otherId = otherD.idDesignacion || otherD.id;
-    const targetId = targetDes.idDesignacion || targetDes.id;
-    if (otherId !== targetId) {
+  for (const list of lists) {
+    for (const otherD of list) {
+      const otherId = otherD.idDesignacion || otherD.id;
+      if (otherId === targetId) continue;
       const otherDateStr = otherD.fecha ? otherD.fecha.split("T")[0] : "";
       if (otherDateStr && otherDateStr === targetDateStr) {
         const assigned = state.arbitrosDesignadosMap[otherId] || [];

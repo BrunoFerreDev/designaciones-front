@@ -184,6 +184,10 @@ const filteredMatches = computed(() => {
     ...props.aConfirmar,
   ];
 
+  const completasIds = new Set(props.completas.map((item) => item.id || item.idDesignacion));
+  const aceptadasIds = new Set(props.aceptadas.map((item) => item.id || item.idDesignacion));
+  const aConfirmarIds = new Set(props.aConfirmar.map((item) => item.id || item.idDesignacion));
+
   const visited = new Set();
 
   lists.forEach((d) => {
@@ -230,21 +234,13 @@ const filteredMatches = computed(() => {
         let statusLabel = "Incompleta";
         let statusClass = "badge-amber";
 
-        if (
-          props.completas.some((item) => (item.id || item.idDesignacion) === id)
-        ) {
+        if (completasIds.has(id)) {
           statusLabel = "Completa";
           statusClass = "badge-green";
-        } else if (
-          props.aceptadas.some((item) => (item.id || item.idDesignacion) === id)
-        ) {
+        } else if (aceptadasIds.has(id)) {
           statusLabel = "Aceptada";
           statusClass = "badge-blue";
-        } else if (
-          props.aConfirmar.some(
-            (item) => (item.id || item.idDesignacion) === id,
-          )
-        ) {
+        } else if (aConfirmarIds.has(id)) {
           statusLabel = "A Confirmar";
           statusClass = "badge-primary";
         }

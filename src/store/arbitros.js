@@ -220,22 +220,37 @@ export const marcarTodosNoDisponibles = () => {
     });
 };
 
+let loadingArbitrosPromise = null;
+let loadingArbitrosNoDispPromise = null;
+
 export const loadArbitros = async (page = 0, size = 100) => {
-  try {
-    const res = await arbitroService.getAll(page, size);
-    state.arbitros = Array.isArray(res) ? res : res.content || res;
-    persistArbitrosStorage(state);
-  } catch (e) {
-    console.warn("Failed to load arbitros", e);
-  }
+  if (loadingArbitrosPromise) return loadingArbitrosPromise;
+  loadingArbitrosPromise = (async () => {
+    try {
+      const res = await arbitroService.getAll(page, size);
+      state.arbitros = Array.isArray(res) ? res : res.content || res;
+      persistArbitrosStorage(state);
+    } catch (e) {
+      console.warn("Failed to load arbitros", e);
+    } finally {
+      loadingArbitrosPromise = null;
+    }
+  })();
+  return loadingArbitrosPromise;
 };
 
 export const loadArbitrosNoDisponibles = async (page = 0, size = 100) => {
-  try {
-    const res = await arbitroService.getNoDisponibles(page, size);
-    state.arbitrosNoDisponibles = Array.isArray(res) ? res : res.content || res;
-    persistArbitrosStorage(state);
-  } catch (e) {
-    console.warn("Failed to load arbitros no disponibles", e);
-  }
+  if (loadingArbitrosNoDispPromise) return loadingArbitrosNoDispPromise;
+  loadingArbitrosNoDispPromise = (async () => {
+    try {
+      const res = await arbitroService.getNoDisponibles(page, size);
+      state.arbitrosNoDisponibles = Array.isArray(res) ? res : res.content || res;
+      persistArbitrosStorage(state);
+    } catch (e) {
+      console.warn("Failed to load arbitros no disponibles", e);
+    } finally {
+      loadingArbitrosNoDispPromise = null;
+    }
+  })();
+  return loadingArbitrosNoDispPromise;
 };

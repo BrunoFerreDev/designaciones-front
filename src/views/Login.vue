@@ -11,9 +11,9 @@
         <p class="brand-subtitle">
           Plataforma profesional para la gestión y designación de árbitros deportivos.
         </p>
-        
+
         <div class="brand-footer">
-          &copy; {{ new Date().getFullYear() }} ArbDesig. Todos los derechos reservados.
+          &copy; {{ currentYear }} ArbDesig. Todos los derechos reservados.
         </div>
       </div>
     </div>
@@ -21,8 +21,8 @@
     <!-- Right Side: Form Panel -->
     <div class="login-form-panel">
       <!-- Mobile Background -->
-      <div class="mobile-bg" style="background-image: url('/stadium_bg.jpg');"></div>
-      
+      <div class="mobile-bg" style="background-image: url('/stadium_bg.webp');"></div>
+
       <div class="form-container">
         <!-- Mobile Header -->
         <div class="mobile-header">
@@ -37,14 +37,14 @@
 
         <form @submit.prevent="handleLogin" class="login-form">
           <div v-if="error" class="error-alert animate-shake">
-            <span class="material-symbols-outlined error-icon">error</span>
+            <i class="ti ti-alert-circle error-icon" aria-hidden="true"></i>
             <span>{{ error }}</span>
           </div>
 
           <div class="input-group">
             <label for="whatsapp" class="input-label">Número de WhatsApp</label>
             <div class="input-wrapper">
-              <span class="material-symbols-outlined input-icon">phone_iphone</span>
+              <i class="ti ti-device-mobile input-icon" aria-hidden="true"></i>
               <input
                 id="whatsapp"
                 type="text"
@@ -59,7 +59,7 @@
           <div class="input-group">
             <label for="password" class="input-label">Contraseña</label>
             <div class="input-wrapper">
-              <span class="material-symbols-outlined input-icon">lock</span>
+              <i class="ti ti-lock input-icon" aria-hidden="true"></i>
               <input
                 id="password"
                 :type="showPassword ? 'text' : 'password'"
@@ -72,14 +72,15 @@
                 type="button"
                 @click="showPassword = !showPassword"
                 class="password-toggle"
+                :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
               >
-                <span class="material-symbols-outlined">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+                <i :class="['ti', showPassword ? 'ti-eye-off' : 'ti-eye']" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <button type="submit" :disabled="isLoading" class="submit-btn">
-            <span v-if="isLoading" class="material-symbols-outlined spin-icon">sync</span>
+            <i v-if="isLoading" class="ti ti-loader-2 spin-icon" aria-hidden="true"></i>
             <span>{{ isLoading ? 'Verificando...' : 'Entrar al Sistema' }}</span>
           </button>
         </form>
@@ -91,6 +92,8 @@
 <script setup>
 import { reactive, ref } from 'vue';
 import { loginUser } from '../store';
+
+const currentYear = new Date().getFullYear();
 
 const form = reactive({
   whatsapp: '',
@@ -104,7 +107,7 @@ const showPassword = ref(false);
 const handleLogin = async () => {
   error.value = '';
   isLoading.value = true;
-  
+
   try {
     const result = await loginUser(form.whatsapp, form.contrasenia);
     if (!result.success) {
@@ -140,7 +143,7 @@ const handleLogin = async () => {
   width: 50%;
   background-color: #0f172a; /* slate-900 */
   overflow: hidden;
-  background-image: url('/stadium_bg.jpg');
+  background-image: url('/stadium_bg.webp');
   background-size: cover;
   background-position: center;
 }
@@ -364,7 +367,7 @@ const handleLogin = async () => {
   color: #1e293b; /* slate-800 */
   font-weight: 500;
   font-size: 1rem;
-  transition: all 0.3s;
+  transition: border-color 0.2s, box-shadow 0.2s;
   outline: none;
 }
 
@@ -382,7 +385,7 @@ const handleLogin = async () => {
   box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
 }
 
-.custom-input:focus ~ .input-icon, 
+.custom-input:focus ~ .input-icon,
 .input-wrapper:focus-within .input-icon {
   color: #10b981;
 }
@@ -391,6 +394,7 @@ const handleLogin = async () => {
   position: absolute;
   right: 1rem;
   color: #94a3b8;
+  font-size: 1.25rem;
   z-index: 10;
   padding: 0.25rem;
   display: flex;
@@ -400,7 +404,7 @@ const handleLogin = async () => {
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color 0.2s, background-color 0.2s;
 }
 
 .password-toggle:hover {
@@ -424,7 +428,7 @@ const handleLogin = async () => {
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
   box-shadow: 0 8px 16px rgba(5, 150, 105, 0.2);
 }
 
@@ -445,6 +449,7 @@ const handleLogin = async () => {
 }
 
 .spin-icon {
+  font-size: 1.25rem;
   animation: spin 1s linear infinite;
 }
 
@@ -468,7 +473,9 @@ const handleLogin = async () => {
 }
 
 .error-icon {
+  font-size: 1.25rem;
   color: #ef4444;
+  flex-shrink: 0;
 }
 
 @keyframes shake {

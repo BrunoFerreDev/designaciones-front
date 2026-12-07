@@ -89,25 +89,26 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { state } from "../store";
-import ModalCanchaForm from "./ModalCanchaForm.vue";
-import ModalArbitroForm from "./ModalArbitroForm.vue";
-import DesignacionWizard from "./DesignacionWizard.vue";
-import ModalGestionarArbitros from "./ModalGestionarArbitros.vue";
-import ModalGestionarArbitrosViejas from "./ModalGestionarArbitrosViejas.vue";
-import ModalWhatsapp from "./ModalWhatsapp.vue";
-import ModalVerSuspencion from "./ModalVerSuspencion.vue";
-import ModalDetalleDesignacion from "./ModalDetalleDesignacion.vue";
-import ModalCambiarEstado from "./ModalCambiarEstado.vue";
-import ModalEditDesignacion from "./ModalEditDesignacion.vue";
-import ModalArbitrosPorDia from "./ModalArbitrosPorDia.vue";
-import ModalComparativaFinesDeSemana from "./ModalComparativaFinesDeSemana.vue";
-import ModalArancelesVigentes from "./ModalArancelesVigentes.vue";
-import ModalSuspenderDesignacion from "./ModalSuspenderDesignacion.vue";
-import ModalReprogramarDesignacion from "./ModalReprogramarDesignacion.vue";
-import ModalReemplazarArbitro from "./ModalReemplazarArbitro.vue";
-import ModalHistorialDesignacion from "./ModalHistorialDesignacion.vue";
+
+const ModalCanchaForm = defineAsyncComponent(() => import("./ModalCanchaForm.vue"));
+const ModalArbitroForm = defineAsyncComponent(() => import("./ModalArbitroForm.vue"));
+const DesignacionWizard = defineAsyncComponent(() => import("./DesignacionWizard.vue"));
+const ModalGestionarArbitros = defineAsyncComponent(() => import("./ModalGestionarArbitros.vue"));
+const ModalGestionarArbitrosViejas = defineAsyncComponent(() => import("./ModalGestionarArbitrosViejas.vue"));
+const ModalWhatsapp = defineAsyncComponent(() => import("./ModalWhatsapp.vue"));
+const ModalVerSuspencion = defineAsyncComponent(() => import("./ModalVerSuspencion.vue"));
+const ModalDetalleDesignacion = defineAsyncComponent(() => import("./ModalDetalleDesignacion.vue"));
+const ModalCambiarEstado = defineAsyncComponent(() => import("./ModalCambiarEstado.vue"));
+const ModalEditDesignacion = defineAsyncComponent(() => import("./ModalEditDesignacion.vue"));
+const ModalArbitrosPorDia = defineAsyncComponent(() => import("./ModalArbitrosPorDia.vue"));
+const ModalComparativaFinesDeSemana = defineAsyncComponent(() => import("./ModalComparativaFinesDeSemana.vue"));
+const ModalArancelesVigentes = defineAsyncComponent(() => import("./ModalArancelesVigentes.vue"));
+const ModalSuspenderDesignacion = defineAsyncComponent(() => import("./ModalSuspenderDesignacion.vue"));
+const ModalReprogramarDesignacion = defineAsyncComponent(() => import("./ModalReprogramarDesignacion.vue"));
+const ModalReemplazarArbitro = defineAsyncComponent(() => import("./ModalReemplazarArbitro.vue"));
+const ModalHistorialDesignacion = defineAsyncComponent(() => import("./ModalHistorialDesignacion.vue"));
 
 const modalStyle = computed(() => {
   const type = state.modal?.type;

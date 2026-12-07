@@ -241,13 +241,17 @@
           </div>
         </div>
 
-        <!-- Filtros de Fecha y Orden -->
+        <!-- Filtros de Fecha, Estado, Canchas y Orden -->
         <StatsFiltros
           v-model:fechaInicio="fechaInicio"
           v-model:fechaFin="fechaFin"
           v-model:orden="orden"
+          v-model:estado="estadoFiltroGeneral"
+          v-model:idsCanchas="idsCanchasFiltro"
+          :canchas-disponibles="state.canchas"
           :show-orden="true"
-          @buscar="cargarEstadisticas"
+          :show-detalle-filtros="true"
+          @buscar="ejecutarFiltroCompleto"
           @reiniciar="limpiarFechas"
         />
 
@@ -289,17 +293,22 @@
           <ArbitroStatsKPIs
             :total-designaciones="stats.totalDesignaciones"
             :total-partidos-dirigidos="stats.totalPartidosDirigidos"
-            :promedio-partidos="promedioPartidosPorDesignacion"
+            :total-monto-percibido="stats.totalMontoPercibido"
+            :promedio-partidos="stats.promedioPartidosPorDesignacion || promedioPartidosPorDesignacion"
             :porcentaje-cumplimiento="porcentajeCumplimiento"
+            :total-canchas-distintas="stats.totalCanchasDistintas"
+            :cancha-mas-frecuente="stats.canchaMasFrecuente"
           />
 
           <!-- 2. Grids de Detalle: Canchas Paginadas, Estados y Categorías -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            <!-- Canchas Habituales con Paginación -->
+            <!-- Canchas Habituales con Paginación y Filtros Dedicados -->
             <ArbitroStatsCanchas
-              :estadisticas-canchas="stats.estadisticasCanchas"
+              :estadisticas-canchas="canchasStatsData"
               :total-designaciones="stats.totalDesignaciones"
-              :cargando="cargando"
+              :cargando="cargandoCanchas"
+              v-model:sortBy="sortByCanchas"
+              v-model:estadoFiltro="estadoCanchas"
               @change-page="cambiarPaginaCanchas"
             />
 
@@ -325,7 +334,7 @@
             :total-pages="totalPagesHistorial"
             :total-elements="totalElementsHistorial"
             :canchas-store="state.canchas"
-            :canchas-stats="stats.estadisticasCanchas"
+            :canchas-stats="canchasStatsData"
             @toggle-orden="toggleOrdenHistorial"
             @change-page="cambiarPaginaHistorial"
           />
@@ -370,11 +379,17 @@ const mostrarDropdown = ref(false);
 const fechaInicio = ref("");
 const fechaFin = ref("");
 const orden = ref("DESC");
+const estadoFiltroGeneral = ref("");
+const idsCanchasFiltro = ref([]);
 const pageCanchas = ref(0);
 const pageSizeCanchas = ref(10);
+const sortByCanchas = ref("partidos");
+const estadoCanchas = ref("");
+const canchasStatsData = ref(null);
 
 // Estados de carga
 const cargando = ref(false);
+const cargandoCanchas = ref(false);
 const cargandoHistorial = ref(false);
 const errorMsg = ref("");
 
@@ -461,6 +476,7 @@ const seleccionarArbitro = (id) => {
   pageCanchas.value = 0;
   pageHistorial.value = 0;
   cargarEstadisticas();
+  cargarCanchasEstadisticas();
   cargarHistorial();
 };
 
@@ -468,6 +484,7 @@ const limpiarSeleccion = () => {
   selectedArbitroId.value = null;
   busquedaArbitro.value = "";
   stats.value = {};
+  canchasStatsData.value = null;
   historialDesignaciones.value = [];
   router.replace({ query: {} });
 };
@@ -486,9 +503,22 @@ const inicializarFechas = () => {
 const limpiarFechas = () => {
   inicializarFechas();
   orden.value = "DESC";
+  estadoFiltroGeneral.value = "";
+  idsCanchasFiltro.value = [];
+  sortByCanchas.value = "partidos";
+  estadoCanchas.value = "";
   pageCanchas.value = 0;
   pageHistorial.value = 0;
   cargarEstadisticas();
+  cargarCanchasEstadisticas();
+  cargarHistorial();
+};
+
+const ejecutarFiltroCompleto = () => {
+  pageCanchas.value = 0;
+  pageHistorial.value = 0;
+  cargarEstadisticas();
+  cargarCanchasEstadisticas();
   cargarHistorial();
 };
 
@@ -500,13 +530,21 @@ const cargarEstadisticas = async () => {
   try {
     const res = await estadisticasService.getEstadisticasArbitro(
       selectedArbitroId.value,
-      fechaInicio.value,
-      fechaFin.value,
-      orden.value,
-      pageCanchas.value,
-      pageSizeCanchas.value
+      {
+        inicio: fechaInicio.value,
+        fin: fechaFin.value,
+        estado: estadoFiltroGeneral.value !== "" ? Number(estadoFiltroGeneral.value) : undefined,
+        idsCanchas: idsCanchasFiltro.value,
+        orden: orden.value,
+        page: pageCanchas.value,
+        size: pageSizeCanchas.value,
+      }
     );
     stats.value = res || {};
+    // Si la respuesta incluye estadisticasCanchas y no se ha modificado el filtro específico de la tarjeta, enlazarlo
+    if (res?.estadisticasCanchas && (!canchasStatsData.value || estadoCanchas.value === "")) {
+      canchasStatsData.value = res.estadisticasCanchas;
+    }
   } catch (err) {
     console.error("Error al cargar estadísticas de árbitro:", err);
     errorMsg.value = "No se pudieron obtener las estadísticas del árbitro.";
@@ -516,10 +554,43 @@ const cargarEstadisticas = async () => {
   }
 };
 
+const cargarCanchasEstadisticas = async () => {
+  if (!selectedArbitroId.value) return;
+  cargandoCanchas.value = true;
+
+  try {
+    const res = await estadisticasService.getEstadisticasCanchasArbitro(
+      selectedArbitroId.value,
+      {
+        inicio: fechaInicio.value,
+        fin: fechaFin.value,
+        estado: estadoCanchas.value !== "" ? Number(estadoCanchas.value) : undefined,
+        sortBy: sortByCanchas.value,
+        page: pageCanchas.value,
+        size: pageSizeCanchas.value,
+      }
+    );
+    canchasStatsData.value = res || { content: [], totalElements: 0, totalPages: 1 };
+  } catch (err) {
+    console.warn("Error al cargar estadísticas específicas de canchas, usando fallback:", err);
+    // Si falla o no está implementado aún en backend, fallback a stats.estadisticasCanchas
+    if (stats.value?.estadisticasCanchas) {
+      canchasStatsData.value = stats.value.estadisticasCanchas;
+    }
+  } finally {
+    cargandoCanchas.value = false;
+  }
+};
+
 const cambiarPaginaCanchas = (nuevaPagina) => {
   pageCanchas.value = nuevaPagina;
-  cargarEstadisticas();
+  cargarCanchasEstadisticas();
 };
+
+watch([sortByCanchas, estadoCanchas], () => {
+  pageCanchas.value = 0;
+  cargarCanchasEstadisticas();
+});
 
 const cambiarPaginaHistorial = (nuevaPagina) => {
   pageHistorial.value = nuevaPagina;
@@ -587,7 +658,7 @@ const porcentajeCumplimiento = computed(() => {
 watch(
   () => route.query.arbitro,
   (newArbitroId) => {
-    if (isArbitro()) {
+    if (isArbitroActivo()) {
       return;
     }
     if (newArbitroId && newArbitroId !== selectedArbitroId.value) {
@@ -595,10 +666,12 @@ watch(
       pageCanchas.value = 0;
       pageHistorial.value = 0;
       cargarEstadisticas();
+      cargarCanchasEstadisticas();
       cargarHistorial();
     } else if (!newArbitroId && selectedArbitroId.value) {
       selectedArbitroId.value = null;
       stats.value = {};
+      canchasStatsData.value = null;
       historialDesignaciones.value = [];
     }
   }
@@ -624,6 +697,7 @@ onMounted(async () => {
   if (route.query.arbitro) {
     selectedArbitroId.value = route.query.arbitro;
     cargarEstadisticas();
+    cargarCanchasEstadisticas();
     cargarHistorial();
   }
 });

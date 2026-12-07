@@ -10,6 +10,7 @@ const KEYS = {
 
 // Claves obsoletas para limpieza automática
 const OBSOLETE_KEYS = [
+  "theme",
   "designaciones_incompletas",
   "designaciones_completas",
   "designaciones_finalizadas",

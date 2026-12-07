@@ -35,16 +35,16 @@
       </div>
       <div class="grid-3" style="margin-bottom: 1.5rem">
         <div
-          v-for="c in state.canchas"
-          :key="c.id || c.idCancha"
+          v-for="item in canchasEnriquecidas"
+          :key="item.key"
           class="cancha-card"
         >
           <div class="cancha-icon">🏟️</div>
           <div style="font-size: 14px; font-weight: 600; margin-top: 6px">
-            {{ c.nombre }}
+            {{ item.cancha.nombre }}
           </div>
           <div style="font-size: 11px; color: var(--color-text-secondary)">
-            {{ c.ciudad || "Sin ubicación" }}
+            {{ item.cancha.ciudad || "Sin ubicación" }}
           </div>
 
           <div
@@ -56,10 +56,10 @@
             "
           >
             <span style="font-size: 12px; color: var(--color-text-secondary)">
-              {{ c.categoria || "Categoría N/A" }}
+              {{ item.cancha.categoria || "Categoría N/A" }}
             </span>
-            <span :class="['badge', calcStatus(c.partidos || 0).cls]">
-              {{ calcStatus(c.partidos || 0).label }}
+            <span :class="['badge', item.status.cls]">
+              {{ item.status.label }}
             </span>
           </div>
 
@@ -70,22 +70,22 @@
               fontSize: '11px',
               padding: '6px 8px',
               borderRadius: '4px',
-              background: isOk(c) ? '#e1f5ee' : '#fff3e0',
-              color: isOk(c) ? '#0F6E56' : '#b25e00',
+              background: item.ok ? '#e1f5ee' : '#fff3e0',
+              color: item.ok ? '#0F6E56' : '#b25e00',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
             }"
           >
             <i
-              :class="['ti', isOk(c) ? 'ti-check' : 'ti-alert-triangle']"
+              :class="['ti', item.ok ? 'ti-check' : 'ti-alert-triangle']"
               style="font-size: 12px"
             ></i>
             <span>
               {{
-                isOk(c)
-                  ? `${getArbCount(c)} árbitros designados`
-                  : `Mín. req: ${minArbitros(c.partidos || 0)} (${getArbCount(c)} asignados)`
+                item.ok
+                  ? `${item.arbCount} árbitros designados`
+                  : `Mín. req: ${item.minReq} (${item.arbCount} asignados)`
               }}
             </span>
           </div>
@@ -153,8 +153,8 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
               <tr
-                v-for="d in ultimasLista"
-                :key="d.idDesignacion || d.id"
+                v-for="row in ultimasEnriquecidas"
+                :key="row.id"
                 class="hover:bg-slate-50/80 transition-colors group"
               >
                 <!-- Cancha -->
@@ -169,43 +169,26 @@
                       <div
                         class="font-semibold text-slate-800 text-[13px] truncate leading-tight group-hover:text-emerald-800 transition-colors"
                       >
-                        {{
-                          d.cancha?.nombre ||
-                          d.cancha?.nombreCancha ||
-                          getCancha(d.idCancha || d.canchaId)?.nombre ||
-                          "Cancha"
-                        }}
+                        {{ row.canchaNombre }}
                       </div>
                       <div
                         class="text-[11px] text-slate-500 font-normal flex items-center gap-1.5 mt-0.5"
                       >
                         <span
-                          v-if="
-                            d.cancha?.ciudad ||
-                            getCancha(d.idCancha || d.canchaId)?.ciudad
-                          "
+                          v-if="row.canchaCiudad"
                           class="inline-flex items-center gap-0.5"
                         >
                           <i
                             class="ti ti-map-pin text-[11px] text-slate-400"
                           ></i>
-                          {{
-                            d.cancha?.ciudad ||
-                            getCancha(d.idCancha || d.canchaId)?.ciudad
-                          }}
+                          {{ row.canchaCiudad }}
                         </span>
                         <span
-                          v-if="
-                            d.cancha?.categoria ||
-                            getCancha(d.idCancha || d.canchaId)?.categoria
-                          "
+                          v-if="row.canchaCategoria"
                           class="inline-flex items-center"
                         >
                           ·
-                          {{
-                            d.cancha?.categoria ||
-                            getCancha(d.idCancha || d.canchaId)?.categoria
-                          }}
+                          {{ row.canchaCategoria }}
                         </span>
                       </div>
                     </div>
@@ -224,7 +207,7 @@
                       <div
                         class="text-[13px] font-medium text-slate-700 leading-tight"
                       >
-                        {{ formatFecha(d.fecha) }}
+                        {{ row.fechaFormateada }}
                       </div>
                     </div>
                   </div>
@@ -235,19 +218,17 @@
                   <span
                     :class="[
                       'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border',
-                      getStatusBadge(d.estadoDesignacion || 0).cls,
+                      row.statusBadge.cls,
                     ]"
                   >
                     <i
                       :class="[
                         'ti',
-                        getStatusBadge(d.estadoDesignacion || 0).icon,
+                        row.statusBadge.icon,
                         'text-xs',
                       ]"
                     ></i>
-                    <span>{{
-                      getStatusBadge(d.estadoDesignacion || 0).label
-                    }}</span>
+                    <span>{{ row.statusBadge.label }}</span>
                   </span>
                 </td>
 
@@ -257,9 +238,9 @@
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 text-slate-700 text-xs font-bold border border-slate-200/70"
                   >
                     <span>⚽</span>
-                    <span>{{ d.cantidadPartidos || 0 }}</span>
+                    <span>{{ row.d.cantidadPartidos || 0 }}</span>
                     <span class="font-medium text-[11px] text-slate-500">{{
-                      d.cantidadPartidos === 1 ? "partido" : "partidos"
+                      row.d.cantidadPartidos === 1 ? "partido" : "partidos"
                     }}</span>
                   </span>
                 </td>
@@ -268,9 +249,7 @@
                 <td class="py-4 px-5 whitespace-nowrap text-center">
                   <button
                     class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 bg-white hover:bg-emerald-50/80 border border-slate-200 hover:border-emerald-300/80 shadow-2xs transition-all cursor-pointer group/btn"
-                    @click="
-                      openModal('viewDesignacion', d.idDesignacion || d.id, d)
-                    "
+                    @click="openModal('viewDesignacion', row.id, row.d)"
                     title="Ver detalle completo de la designación"
                   >
                     <i
@@ -364,6 +343,42 @@ const totalPartidos = computed(() => {
 
 const arbDisp = disponiblesCount;
 
+const designacionPorCanchaMap = computed(() => {
+  const map = new Map();
+  for (const d of state.designacionesIncompletas) {
+    const cid = d.cancha?.idCancha || d.idCancha || d.canchaId;
+    if (cid !== undefined && cid !== null && !map.has(String(cid))) {
+      map.set(String(cid), d);
+    }
+  }
+  for (const d of state.designaciones) {
+    const cid = d.cancha?.idCancha || d.idCancha || d.canchaId;
+    if (cid !== undefined && cid !== null) {
+      map.set(String(cid), d);
+    }
+  }
+  return map;
+});
+
+const canchasEnriquecidas = computed(() =>
+  state.canchas.map((c) => {
+    const cid = c.id || c.idCancha;
+    const des = designacionPorCanchaMap.value.get(String(cid));
+    const arbCount = des
+      ? (des.arbitrosDesignados || des.arbitros || []).length
+      : 0;
+    const minReq = minArbitros(des?.cantidadPartidos || c.partidos || 0);
+    return {
+      key: cid,
+      cancha: c,
+      status: calcStatus(c.partidos || 0),
+      arbCount,
+      minReq: minArbitros(c.partidos || 0),
+      ok: Boolean(des && arbCount >= minReq),
+    };
+  }),
+);
+
 const ultimasLista = computed(() => {
   if (ultimasFromApi.value.length > 0) {
     return ultimasFromApi.value;
@@ -375,31 +390,24 @@ const ultimasLista = computed(() => {
   ].slice(0, 10);
 });
 
-const getArbCount = (c) => {
-  const des =
-    state.designaciones.find(
-      (d) => (d.cancha?.idCancha || d.idCancha || d.canchaId) === c.id,
-    ) ||
-    state.designacionesIncompletas.find(
-      (d) => (d.cancha?.idCancha || d.idCancha || d.canchaId) === c.id,
-    );
-  return des ? (des.arbitrosDesignados || des.arbitros || []).length : 0;
-};
-
-const isOk = (c) => {
-  const des =
-    state.designaciones.find(
-      (d) => (d.cancha?.idCancha || d.idCancha || d.canchaId) === c.id,
-    ) ||
-    state.designacionesIncompletas.find(
-      (d) => (d.cancha?.idCancha || d.idCancha || d.canchaId) === c.id,
-    );
-  if (!des) return false;
-  return (
-    (des.arbitrosDesignados || des.arbitros || []).length >=
-    minArbitros(des.cantidadPartidos || c.partidos || 0)
-  );
-};
+const ultimasEnriquecidas = computed(() =>
+  ultimasLista.value.map((d) => {
+    const canchaFallback = getCancha(d.idCancha || d.canchaId);
+    return {
+      id: d.idDesignacion || d.id,
+      d,
+      canchaNombre:
+        d.cancha?.nombre ||
+        d.cancha?.nombreCancha ||
+        canchaFallback?.nombre ||
+        "Cancha",
+      canchaCiudad: d.cancha?.ciudad || canchaFallback?.ciudad || "",
+      canchaCategoria: d.cancha?.categoria || canchaFallback?.categoria || "",
+      fechaFormateada: formatFecha(d.fecha),
+      statusBadge: getStatusBadge(d.estadoDesignacion || 0),
+    };
+  }),
+);
 
 onMounted(async () => {
   try {

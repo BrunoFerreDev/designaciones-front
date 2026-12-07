@@ -8,14 +8,22 @@ import {
 import suspencionService from "../services/suspencionService";
 import arbitroService from "../services/arbitroService";
 
+let loadingSuspensionesPromise = null;
+
 export const loadSuspensiones = async () => {
-  try {
-    const res = await suspencionService.getAll();
-    state.suspensiones = Array.isArray(res) ? res : res.content || res;
-    persistSuspensionesStorage(state);
-  } catch (e) {
-    console.warn("Failed to load suspensiones, using local state", e);
-  }
+  if (loadingSuspensionesPromise) return loadingSuspensionesPromise;
+  loadingSuspensionesPromise = (async () => {
+    try {
+      const res = await suspencionService.getAll();
+      state.suspensiones = Array.isArray(res) ? res : res.content || res;
+      persistSuspensionesStorage(state);
+    } catch (e) {
+      console.warn("Failed to load suspensiones, using local state", e);
+    } finally {
+      loadingSuspensionesPromise = null;
+    }
+  })();
+  return loadingSuspensionesPromise;
 };
 
 export const saveSuspencion = async (dto) => {

@@ -35,16 +35,14 @@ export const loadDesignacionesRangoActual = async () => {
       const loadPromises = list.map(async (d) => {
         const id = d.idDesignacion || d.id;
         if (!id) return;
+        const key = String(id);
         if (d.arbitrosDesignados && d.arbitrosDesignados.length > 0) {
-          state.arbitrosDesignadosMap[id] = d.arbitrosDesignados;
-          state.arbitrosDesignadosMap[String(id)] = d.arbitrosDesignados;
-        } else if (!state.arbitrosDesignadosMap[id] && !state.arbitrosDesignadosMap[String(id)]) {
-          const refs = await loadArbitrosDesignados(id);
-          state.arbitrosDesignadosMap[id] = refs;
-          state.arbitrosDesignadosMap[String(id)] = refs;
+          state.arbitrosDesignadosMap[key] = d.arbitrosDesignados;
+        } else if (!state.arbitrosDesignadosMap[key]) {
+          const refs = await loadArbitrosDesignados(id, { skipPersist: true });
           d.arbitrosDesignados = refs;
         } else {
-          d.arbitrosDesignados = state.arbitrosDesignadosMap[id] || state.arbitrosDesignadosMap[String(id)];
+          d.arbitrosDesignados = state.arbitrosDesignadosMap[key];
         }
       });
 
@@ -122,22 +120,21 @@ export const reloadAllDesignaciones = async () => {
   }
 };
 
-export const loadArbitrosDesignados = async (idDesignacion) => {
-  if (
-    state.arbitrosDesignadosMap[idDesignacion] ||
-    state.arbitrosDesignadosMap[String(idDesignacion)]
-  ) {
-    return (
-      state.arbitrosDesignadosMap[idDesignacion] ||
-      state.arbitrosDesignadosMap[String(idDesignacion)]
-    );
+export const loadArbitrosDesignados = async (
+  idDesignacion,
+  { skipPersist = false } = {},
+) => {
+  const key = String(idDesignacion);
+  if (state.arbitrosDesignadosMap[key]) {
+    return state.arbitrosDesignadosMap[key];
   }
   try {
     const res = await designacionService.getDesignados(idDesignacion);
     const data = Array.isArray(res) ? res : res.data || res;
-    state.arbitrosDesignadosMap[idDesignacion] = data;
-    state.arbitrosDesignadosMap[String(idDesignacion)] = data;
-    persistDesignacionesStorage(state);
+    state.arbitrosDesignadosMap[key] = data;
+    if (!skipPersist) {
+      persistDesignacionesStorage(state);
+    }
     return data;
   } catch (e) {
     console.warn("Failed to load arbitros designados", e);

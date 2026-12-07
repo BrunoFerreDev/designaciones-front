@@ -530,8 +530,6 @@ import {
   minArbitros,
   formatFecha,
   asignarArbitros,
-  cambiarEstadoDesignacionManual,
-  reprogramarDesignacionManual,
   deleteDesignacion,
   getEstadoDesignacionInfo,
   canManageDesignaciones,
@@ -617,83 +615,6 @@ const handleAsignarAutom = async () => {
     console.error(err);
   } finally {
     loadingAction.value = false;
-  }
-};
-
-const handleAceptar = async () => {
-  loadingAction.value = true;
-  try {
-    const id = props.designacion.idDesignacion || props.designacion.id;
-    await aceptarDesignacionManual(id);
-    emit("action-complete", id);
-  } catch (err) {
-    console.error(err);
-  } finally {
-    loadingAction.value = false;
-  }
-};
-
-const handleFinalizar = async () => {
-  loadingAction.value = true;
-  try {
-    const id = props.designacion.idDesignacion || props.designacion.id;
-    await finalizarDesignacionManual(id);
-    emit("action-complete", id);
-  } catch (err) {
-    console.error(err);
-  } finally {
-    loadingAction.value = false;
-  }
-};
-
-const handleCancelar = async () => {
-  const detalle = prompt(
-    "Por favor, ingrese el motivo de la cancelación de la jornada:",
-  );
-  if (detalle === null) return; // Se canceló la acción del prompt
-  if (!detalle.trim()) {
-    alert("Debe ingresar un motivo para cancelar la jornada.");
-    return;
-  }
-  loadingAction.value = true;
-  try {
-    const id = props.designacion.idDesignacion || props.designacion.id;
-    await cancelarDesignacionManual(id, detalle);
-    emit("action-complete", id);
-  } catch (err) {
-    console.error(err);
-  } finally {
-    loadingAction.value = false;
-  }
-};
-
-const handleReprogramar = async () => {
-  if (!props.designacion.fecha) return;
-
-  // Calcular fecha de reprogramacion (+7 dias)
-  const dateObj = new Date(props.designacion.fecha.replace(" ", "T"));
-  dateObj.setDate(dateObj.getDate() + 7);
-
-  const day = String(dateObj.getDate()).padStart(2, "0");
-  const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-  const year = dateObj.getFullYear();
-  const hours = String(dateObj.getHours()).padStart(2, "0");
-  const minutes = String(dateObj.getMinutes()).padStart(2, "0");
-  const newDateStr = `${day}/${month}/${year} a las ${hours}:${minutes} hs`;
-
-  const confirmMsg = `⚠️ AVISO DE REPROGRAMACIÓN:\n\nLa designación se reprogramará automáticamente para dentro de 7 días después:\n📅 Nueva fecha: ${newDateStr}\n\n¿Confirmar reprogramación?`;
-
-  if (confirm(confirmMsg)) {
-    loadingAction.value = true;
-    try {
-      const id = props.designacion.idDesignacion || props.designacion.id;
-      await reprogramarDesignacionManual(id);
-      emit("action-complete", id);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      loadingAction.value = false;
-    }
   }
 };
 

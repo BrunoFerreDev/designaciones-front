@@ -1,5 +1,5 @@
 <template>
-  <div class="max-h-[99dvh] flex flex-col shrink-0">
+  <div class="max-h-dvh flex flex-col shrink-0">
     <!-- ========================================== -->
     <!-- DESKTOP SIDEBAR (Pantallas >= 768px)       -->
     <!-- ========================================== -->
@@ -50,7 +50,7 @@
 
       <!-- Footer: User info & Logout (Always pinned at the bottom) -->
       <div
-        class="mt-auto p-4 border-b border-slate-200/80 bg-[#f8fafc] shrink-0"
+        class="mt-auto p-4 border-t border-slate-200/80 bg-[#f8fafc] shrink-0"
       >
         <div class="px-3 py-2 mb-2 bg-slate-200/50 rounded-lg flex items-center gap-2.5">
           <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
@@ -84,7 +84,7 @@
     <!-- MOBILE BOTTOM NAVIGATION (Pantallas < 768px) -->
     <!-- ========================================== -->
     <nav
-      class="mobile-bottom-nav fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 flex items-center justify-around gap-4 z-40 md:hidden px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"
+      class="mobile-bottom-nav fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 flex items-center justify-around gap-4 z-40 md:hidden px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"
     >
       <!-- 4 Primary Links -->
       <router-link
@@ -131,7 +131,7 @@
         <transition name="fade-backdrop">
           <div
             v-if="isDrawerOpen"
-            class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 md:hidden"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 md:hidden"
             @click="isDrawerOpen = false"
             aria-hidden="true"
           ></div>
@@ -151,7 +151,7 @@
             >
               <div class="flex items-center gap-3">
                 <div
-                  class="w-8 h-16  rounded-lg flex items-center justify-center text-xl text-slate-800"
+                  class="w-8 h-16 rounded-lg flex items-center justify-center text-xl text-slate-800"
                 >
                   ⚽
                 </div>
@@ -202,7 +202,7 @@
 
             <!-- Drawer Footer: User info & Logout (Pinned to bottom of drawer) -->
             <div
-              class="mt-auto p-4 border-b border-slate-200/80 bg-white shrink-0"
+              class="mt-auto p-4 border-t border-slate-200/80 bg-white shrink-0"
             >
               <div class="px-3 py-2 mb-2 bg-slate-100 rounded-lg flex items-center gap-2.5">
                 <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
@@ -311,19 +311,17 @@ const navItems = computed(() => {
 });
 
 // Primary items shown in Mobile Bottom Bar
-const primaryNavItems = computed(() => {
-  return [
-    { id: "dashboard", path: "/", icon: "ti-dashboard", label: "Resumen" },
-    { id: "arbitros", path: "/arbitros", icon: "ti-users", label: "Árbitros" },
-    { id: "canchas", path: "/canchas", icon: "ti-map-pin", label: "Canchas" },
-    {
-      id: "designaciones",
-      path: "/designaciones",
-      icon: "ti-clipboard-list",
-      label: "Designaciones",
-    },
-  ];
-});
+const primaryNavItems = [
+  { id: "dashboard", path: "/", icon: "ti-dashboard", label: "Resumen" },
+  { id: "arbitros", path: "/arbitros", icon: "ti-users", label: "Árbitros" },
+  { id: "canchas", path: "/canchas", icon: "ti-map-pin", label: "Canchas" },
+  {
+    id: "designaciones",
+    path: "/designaciones",
+    icon: "ti-clipboard-list",
+    label: "Designaciones",
+  },
+];
 
 // Secondary items to highlight Menu if active
 const secondaryNavPaths = [
